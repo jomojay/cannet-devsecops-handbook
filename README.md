@@ -52,6 +52,7 @@ and setting the region defaults the profile lists (`allowedLocations` in the Azu
 | `assets/cover/` | Typeset A4 covers (HTML source, render script, PDF, PNG) for each edition | Front matter |
 | `governance/` | Organisation rulesets, CODEOWNERS, required security workflow, Azure DevOps branch policies and bypass denial, drift check | 07.1 |
 | `platform/` | SonarQube Cloud, Dependency-Track and DefectDojo configuration as code, plus the ingestion scripts | 07.2, 08.1, 12.1 |
+| `labs/` | Hands-on lab kits with starter code, bad changes, solution and real expected output (pilot: `labs/pp-03-secure-pipeline`) |
 | `portfolio/` | Ten portfolio projects: a template repository for readers, the project specification and a progress checker | 19 |
 | `labs/` | Ten hands-on labs for the 90-day onboarding path | 17 |
 

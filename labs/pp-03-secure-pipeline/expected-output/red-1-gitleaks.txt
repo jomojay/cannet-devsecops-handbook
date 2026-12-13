@@ -1,0 +1,15 @@
+Finding:     processor_api_key = "Zr8Lq2Vx9TnW4..."
+Secret:      Zr8Lq2Vx9TnW4...
+RuleID:      generic-api-key
+Entropy:     5.000000
+File:        app/processor_client.py
+Line:        6
+Commit:      <your commit SHA>
+Author:      <you>
+Email:       <your email>
+Date:        <commit date>
+Fingerprint: <your commit SHA>:app/processor_client.py:generic-api-key:6
+
+INF 2 commits scanned.
+INF scanned ~6272 bytes (6.27 KB) in 123ms
+WRN leaks found: 1

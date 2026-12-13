@@ -1,0 +1,3 @@
+# Use gitleaks' built-in rules. Allow-list entries need DevSecOps approval (handbook chapter 07.1).
+[extend]
+useDefault = true
