@@ -1,0 +1,2 @@
+OK   /home/claude/cannet-devsecops-handbook/detections/break-glass-sign-in.kql (lets: breakGlass)
+OK   /home/claude/cannet-devsecops-handbook/detections/scm-guardrail-tampering.kql (lets: ado, gh, github_actions)

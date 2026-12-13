@@ -306,3 +306,26 @@ projects:
     type: readme
     desc: README complete
     path: README.md
+- id: CAPSTONE
+  title: Present CanNet's security programme
+  folder: projects/capstone
+  checks:
+  - weight: 35
+    type: contains
+    desc: Programme summary covers all twelve weaknesses (run tools/check_capstone.py for the full check)
+    path: programme-summary.md
+    phrase: '| W12 |'
+  - weight: 20
+    type: contains
+    desc: Control evidence annotated
+    path: control-evidence.csv
+    phrase: my_evidence
+  - weight: 20
+    type: contains
+    desc: Metrics with sources
+    path: metrics.md
+    phrase: Source
+  - weight: 25
+    type: readme
+    desc: README complete
+    path: README.md

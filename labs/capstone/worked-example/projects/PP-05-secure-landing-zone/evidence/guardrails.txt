@@ -1,0 +1,9 @@
+DRY RUN  az policy definition create --name cnb-allowed-locations --display-name CanNet:\ allowed\ regions --mode Indexed --rules $TMP/cnb-allowed-locations.rules.json --params $TMP/cnb-allowed-locations.params.json -o none
+DRY RUN  az policy definition create --name cnb-deny-paas-public-access --display-name CanNet:\ PaaS\ services\ must\ disable\ public\ network\ access --mode All --rules $TMP/cnb-deny-paas-public-access.rules.json --params $TMP/cnb-deny-paas-public-access.params.json -o none
+DRY RUN  az policy definition create --name cnb-deny-public-ip --display-name CanNet:\ no\ public\ IP\ addresses\ outside\ the\ Connectivity\ subscription --mode All --rules $TMP/cnb-deny-public-ip.rules.json --params $TMP/cnb-deny-public-ip.params.json -o none
+DRY RUN  az policy definition create --name cnb-require-tags --display-name CanNet:\ owner\,\ dataClassification\ and\ environment\ tags\ required --mode Indexed --rules $TMP/cnb-require-tags.rules.json --params $TMP/cnb-require-tags.params.json -o none
+DRY RUN  az policy definition create --name cnb-storage-secure-transfer --display-name CanNet:\ storage\ requires\ HTTPS\ and\ TLS\ 1.2 --mode Indexed --rules $TMP/cnb-storage-secure-transfer.rules.json --params $TMP/cnb-storage-secure-transfer.params.json -o none
+DRY RUN  az policy set-definition create --name cnb-lab-guardrails --display-name CanNet\ lab\ guardrails\ \(PP-05\) --definitions $TMP/set.json --params $TMP/set.params.json -o none
+DRY RUN  az policy assignment create --name cnb-lab-guardrails --display-name CanNet\ lab\ guardrails --policy-set-definition cnb-lab-guardrails --scope /subscriptions/\<subscription-id\>/resourceGroups/rg-cnb-lab-spoke --params \{\"allowedLocations\":\{\"value\":\[\"westeurope\"\,\"northeurope\"\,\"global\"\]\}\} -o none
+Initiative cnb-lab-guardrails with 5 definitions -> resource group rg-cnb-lab-spoke
+Dry run only. Re-run with APPLY=1 to create.

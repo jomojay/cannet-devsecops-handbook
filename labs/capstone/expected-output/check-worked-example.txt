@@ -1,0 +1,11 @@
+PASS   5  Programme summary covers W1 to W12
+PASS  15  Every weakness has a project, a control and evidence that exists
+PASS   5  Next actions and accepted risks written
+PASS   5  control-evidence.csv has a my_evidence column
+PASS  10  At least 10 controls linked to evidence that exists
+PASS  10  Three metrics with a number and an existing source
+PASS   5  README complete, no TODO
+PASS   5  Walkthrough recording linked
+
+Structural score: 60/60 (the walkthrough itself is worth the other 40)
+RESULT: READY TO PRESENT

@@ -1,0 +1,21 @@
+id,control,chapter,nist_csf_2,iso_27001_2022,cis_v8_1,pci_dss_4_0_1,soc2,dora,gdpr,evidence,my_evidence
+CNB-01,Risk-tiered SSDLC with security gates,03,PR.PS-06,8.25,16.1,6.2.1,CC8.1,Art. 9,Art. 25,Gate records in the release ticket,projects/PP-03-secure-pipeline/evidence/green-all-gates.txt
+CNB-02,Security requirements and threat model per feature,04,ID.RA,"8.26, 8.27","16.10, 16.14",6.2.1,CC3.2,Art. 8,"Art. 25, 35",Threat model file in the repo,projects/PP-01-map-the-bank/threat-model.md
+CNB-03,Secure coding standard and developer training,06,PR.AT,8.28,16.9,6.2.2,CC1.4,Art. 13,Art. 32,Training completion report,
+CNB-04,Peer code review with security checklist,06,PR.PS-06,8.28,16.12,6.2.3,CC8.1,Art. 9,,Pull request approvals,projects/PP-02-lock-the-main-branch/evidence/rules-in-effect.txt
+CNB-05,SAST (SonarCloud) on every pull request,07,PR.PS-06,8.29,16.12,"6.2.3, 6.2.4",CC7.1,Art. 25,,Quality gate history,projects/PP-03-secure-pipeline/evidence/green-all-gates.txt
+CNB-06,"SCA, SBOM and component inventory (DependencyTrack)",08,"ID.AM-02, GV.SC",8.8,"2.1, 16.4","6.3.2, 6.3.3",CC7.1,"Art. 8, 28",,SBOM per release,projects/PP-03-secure-pipeline/sbom.cdx.json
+CNB-07,Secrets scanning and Key Vault for all secrets,09,PR.DS,"5.17, 8.24",3.11,"3.6, 8.3.2",CC6.1,Art. 9,Art. 32,"Scan history, vault access logs",projects/PP-03-secure-pipeline/evidence/red-1-gitleaks.txt
+CNB-08,IaC scanning and Azure Policy guardrails,10,PR.PS-01,"8.9, 5.23",4.1,"1.2, 2.2",CC7.1,Art. 9,,Policy compliance report,projects/PP-05-secure-landing-zone/evidence/guardrails.txt
+CNB-09,Container image scanning and signing,11,PR.PS-02,8.8,7.5,6.3.1,CC7.1,Art. 9,,Signed image digests,projects/PP-07-container-trust/evidence/kyverno-apply.txt
+CNB-10,DAST and WAF for public apps,07,DE.CM,8.29,"13.10, 16.13","6.4.1, 6.4.2",CC7.1,Art. 25,,"DAST reports, WAF logs",projects/PP-05-secure-landing-zone/evidence/checkov-clean.txt
+CNB-11,Payment page script control,13.1,DE.CM,8.32,16.4,"6.4.3, 11.6.1",CC7.1,,,"Script inventory, change alerts",
+CNB-12,"MFA, PIM and least privilege",09,PR.AA,"5.15, 8.2, 8.5","5, 6","7.2, 8.4.2","CC6.1, CC6.3",Art. 9,Art. 32,Entra sign-in and PIM logs,projects/PP-06-identity-and-secrets/pim-design.md
+CNB-13,Encryption in transit and at rest with managed keys,05,"PR.DS-01, PR.DS-02",8.24,"3.10, 3.11","3.5, 4.2","CC6.1, CC6.7",Art. 9,Art. 32,Key Vault and TLS config,projects/PP-06-identity-and-secrets/evidence/managed-identity-tests.txt
+CNB-14,"Separate environments, no real data in test",10,PR.DS,"8.31, 8.33",16.8,6.5.3 to 6.5.6,CC8.1,Art. 9,Art. 5(1)(c),"Subscription layout, masking job logs",
+CNB-15,Vulnerability management with SLAs (DefectDojo),12,ID.RA-01,8.8,7.1 to 7.7,"6.3.1, 11.3",CC7.1,"Art. 9, 25",,"SLA dashboard, ticket history",projects/PP-04-vulnerability-hub/metrics.md
+CNB-16,Penetration testing and retest,13,ID.RA,8.29,18,11.4.1 to 11.4.5,CC4.1,Art. 24 to 27,Art. 32(1)(d),Report and retest letter,projects/PP-08-pentest-a-bank-api/evidence/retest-after.txt
+CNB-17,Central logging and 24/7 SOC monitoring,14,"DE.CM, DE.AE","8.15, 8.16","8, 13","10.2, 10.4.1.1",CC7.2,Art. 10,,Sentinel rules and incidents,projects/PP-09-detect-and-respond/evidence/kql-lint.txt
+CNB-18,Incident response with regulator clocks,14,"RS.MA, RS.CO",5.24 to 5.28,17,12.10,CC7.3 to CC7.5,Art. 17 to 19,"Art. 33, 34","Incident timeline, notices",projects/PP-09-detect-and-respond/evidence/regulator-clock.txt
+CNB-19,Third-party and SaaS security review,08,GV.SC,5.19 to 5.22,15,12.8,CC9.2,Art. 28 to 30,Art. 28,"Vendor assessment, register of information",
+CNB-20,AI risk management and AI transparency,15,GV.RM,5.8,,,,,"Art. 22, 35","AI risk file, model card (chapter 15)",projects/PP-10-secure-the-ai-assistant/evidence/attacks-before-after.txt

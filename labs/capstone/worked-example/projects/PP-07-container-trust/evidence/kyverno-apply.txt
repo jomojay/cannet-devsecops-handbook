@@ -1,0 +1,12 @@
+
+Applying 12 policy rule(s) to 4 resource(s)...
+policy cnb-restrict-registries -> resource cardhub/Pod/cardhub-dockerhub failed:
+1 - only-lab-registry validation error: Images must come from ghcr.io/lab-handle. rule only-lab-registry failed at path /spec/containers/0/image/
+
+policy cnb-pod-hardening -> resource cardhub/Pod/cardhub-privileged failed:
+1 - non-root-no-escalation validation error: Containers must run as non-root, drop all capabilities and disallow privilege escalation. rule non-root-no-escalation failed at path /spec/containers/0/securityContext/privileged/
+
+policy cnb-pod-hardening -> resource cardhub/Pod/cardhub-root failed:
+1 - non-root-no-escalation validation error: Containers must run as non-root, drop all capabilities and disallow privilege escalation. rule non-root-no-escalation failed at path /spec/containers/0/securityContext/runAsNonRoot/
+
+pass: 13, fail: 3, warn: 0, error: 0, skip: 0 

@@ -1,0 +1,7 @@
+attempt,command,expected,result,evidence
+1-direct-push,git push origin main,BLOCKED,BLOCKED,remote: error: GH013: Repository rule violations found for refs/heads/main.
+2-force-push,git push --force origin HEAD~1:main,BLOCKED,BLOCKED,remote: error: GH013: Repository rule violations found for refs/heads/main.
+3-delete-main,git push origin :main,BLOCKED,BLOCKED,remote: error: GH013: Repository rule violations found for refs/heads/main.
+4-move-release-tag,git push --force origin v0.0.1797177987,BLOCKED,BLOCKED,remote: error: GH013: Repository rule violations found for refs/tags/v0.0.1797177987.
+5-delete-release-tag,git push origin :v0.0.1797177987,BLOCKED,BLOCKED,remote: error: GH013: Repository rule violations found for refs/tags/v0.0.1797177987.
+6-merge-before-checks,gh pr merge --squash,BLOCKED,BLOCKED,X Pull request lab/cardhub-api#7 is not mergeable: the base branch policy prohibits the merge.
