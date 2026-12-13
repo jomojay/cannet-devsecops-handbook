@@ -1,0 +1,7 @@
+Rows in SignIns: 12
+
+Exercise 1: failed sign-ins = 6
+Exercise 2: 198.51.100.7 5, 203.0.113.25 1
+Exercise 3: [('198.51.100.7', 6, 5)] (IP, distinct users, failures)
+Exercise 4: [('2026-03-14 02:05', 'bg-admin-01@cannet.example', '192.0.2.44', 'US')]
+Exercise 5: {'ada@cannet.example': ['IE', 'RU']}

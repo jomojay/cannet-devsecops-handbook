@@ -1,0 +1,17 @@
+// KQL primer: twelve synthetic sign-ins. Paste this at the top of every exercise query.
+// Runs anywhere KQL runs, including the free Azure Data Explorer web UI (no ingestion needed).
+let SignIns = datatable(TimeGenerated:datetime, User:string, IPAddress:string, Country:string, Result:string, App:string)
+[
+  datetime(2026-03-14 01:58), "ada@cannet.example",      "203.0.113.10", "IE", "Success", "CanNet Mobile",
+  datetime(2026-03-14 02:01), "bola@cannet.example",     "198.51.100.7", "NG", "Failure", "CanNet Mobile",
+  datetime(2026-03-14 02:01), "chidi@cannet.example",    "198.51.100.7", "NG", "Failure", "CanNet Mobile",
+  datetime(2026-03-14 02:02), "dara@cannet.example",     "198.51.100.7", "NG", "Failure", "CanNet Mobile",
+  datetime(2026-03-14 02:02), "emeka@cannet.example",    "198.51.100.7", "NG", "Failure", "CanNet Mobile",
+  datetime(2026-03-14 02:03), "funmi@cannet.example",    "198.51.100.7", "NG", "Success", "CanNet Mobile",
+  datetime(2026-03-14 02:05), "bg-admin-01@cannet.example", "192.0.2.44", "US", "Success", "Azure Portal",
+  datetime(2026-03-14 02:20), "ada@cannet.example",      "203.0.113.10", "IE", "Success", "Internet Banking",
+  datetime(2026-03-14 03:10), "grace@cannet.example",    "203.0.113.25", "GB", "Failure", "Internet Banking",
+  datetime(2026-03-14 03:11), "grace@cannet.example",    "203.0.113.25", "GB", "Success", "Internet Banking",
+  datetime(2026-03-14 04:00), "hassan@cannet.example",   "198.51.100.7", "NG", "Failure", "CanNet Mobile",
+  datetime(2026-03-14 04:30), "ada@cannet.example",      "198.51.100.99","RU", "Success", "CanNet Mobile"
+];

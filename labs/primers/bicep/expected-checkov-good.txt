@@ -1,0 +1,39 @@
+
+
+       _               _
+   ___| |__   ___  ___| | _______   __
+  / __| '_ \ / _ \/ __| |/ / _ \ \ / /
+ | (__| | | |  __/ (__|   < (_) \ V /
+  \___|_| |_|\___|\___|_|\_\___/ \_/
+
+By Prisma Cloud | version: 3.4.14 
+Update available 3.4.14 -> 3.4.15
+Run pip3 install -U checkov to update 
+
+
+arm scan results:
+
+Passed checks: 6, Failed checks: 1, Skipped checks: 0
+
+Check: CKV_AZURE_59: "Ensure that Storage accounts disallow public access"
+	PASSED for resource: Microsoft.Storage/storageAccounts.[parameters('name')]
+	File: /../storage-good.json:26-58
+Check: CKV_AZURE_35: "Ensure default network access rule for Storage Accounts is set to deny"
+	PASSED for resource: Microsoft.Storage/storageAccounts.[parameters('name')]
+	File: /../storage-good.json:26-58
+Check: CKV_AZURE_206: "Ensure that Storage Accounts use replication"
+	PASSED for resource: Microsoft.Storage/storageAccounts.[parameters('name')]
+	File: /../storage-good.json:26-58
+Check: CKV_AZURE_3: "Ensure that 'supportsHttpsTrafficOnly' is set to 'true'"
+	PASSED for resource: Microsoft.Storage/storageAccounts.[parameters('name')]
+	File: /../storage-good.json:26-58
+Check: CKV_AZURE_36: "Ensure 'Trusted Microsoft Services' is enabled for Storage Account access"
+	PASSED for resource: Microsoft.Storage/storageAccounts.[parameters('name')]
+	File: /../storage-good.json:26-58
+Check: CKV_AZURE_44: "Ensure Storage Account is using the latest version of TLS encryption"
+	PASSED for resource: Microsoft.Storage/storageAccounts.[parameters('name')]
+	File: /../storage-good.json:26-58
+Check: CKV_AZURE_43: "Ensure Storage Accounts adhere to the naming rules"
+	FAILED for resource: Microsoft.Storage/storageAccounts.[parameters('name')]
+	File: /../storage-good.json:26-58
+

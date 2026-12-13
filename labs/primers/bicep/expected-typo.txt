@@ -1,0 +1,2 @@
+storage-typo.bicep(5,10) : Warning BCP035: The specified "resource" declaration is missing the following required properties: "location". If this is a resource type definition inaccuracy, report it using https://aka.ms/bicep-type-issues. [https://aka.ms/bicep/core-diagnostics#BCP035]
+storage-typo.bicep(7,3) : Error BCP089: The property "locaton" is not allowed on objects of type "Microsoft.Storage/storageAccounts". Did you mean "location"? [https://aka.ms/bicep/core-diagnostics#BCP089]

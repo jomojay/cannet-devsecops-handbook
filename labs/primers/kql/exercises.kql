@@ -1,0 +1,16 @@
+// Exercise 1 (where): every failed sign-in
+SignIns | where Result == "Failure"
+
+// Exercise 2 (summarize): failures per IP address, most first
+SignIns | where Result == "Failure" | summarize Failures = count() by IPAddress | order by Failures desc
+
+// Exercise 3 (dcount): one IP trying many different users = password spraying
+SignIns | summarize Users = dcount(User), Failures = countif(Result == "Failure") by IPAddress
+        | where Users >= 3 and Failures >= 3
+
+// Exercise 4 (let + in~): any break-glass sign-in (the PP-09 rule, simplified)
+let breakGlass = dynamic(["bg-admin-01@cannet.example", "bg-admin-02@cannet.example"]);
+SignIns | where User in~ (breakGlass) | project TimeGenerated, User, IPAddress, Country, App
+
+// Exercise 5 (make_set): a user signing in from more than one country
+SignIns | where Result == "Success" | summarize Countries = make_set(Country), N = dcount(Country) by User | where N > 1

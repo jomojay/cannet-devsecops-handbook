@@ -1,0 +1,8 @@
+
+Applying 12 policy rule(s) to 3 resource(s)...
+policy cnb-pod-hardening -> resource cardhub/Deployment/cardhub-api-quick failed:
+1 - autogen-non-root-no-escalation validation error: Containers must run as non-root, drop all capabilities and disallow privilege escalation. rule autogen-non-root-no-escalation failed at path /spec/template/spec/containers/0/securityContext/privileged/
+2 - autogen-require-limits validation error: CPU and memory requests and a memory limit are required. rule autogen-require-limits failed at path /spec/template/spec/containers/0/resources/
+
+
+pass: 6, fail: 2, warn: 0, error: 0, skip: 0 

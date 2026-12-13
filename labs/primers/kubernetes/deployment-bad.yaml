@@ -1,0 +1,23 @@
+# Kubernetes primer: CardHub deployed the quick way. It runs; it should not pass a bank's review.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cardhub-api-quick
+  namespace: cardhub
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cardhub-api }
+  template:
+    metadata:
+      labels: { app: cardhub-api }
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/lab-handle/cardhub-api:latest
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: PROCESSOR_API_KEY
+              value: "Zr8Lq2Vx9TnW4pKc7Hs1Bm6Dy3Fj0GaE"
+          securityContext:
+            privileged: true
