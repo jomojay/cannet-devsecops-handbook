@@ -1,0 +1,125 @@
+{
+  "_comment": "CanNet guardrail policy definitions (handbook chapter 10). Each entry is the policyRule of a custom definition. Create with: az policy definition create --name <key> --rules <file-with-policyRule> --mode All --params <params>. Assign the deny effects at the CanNet root management group; assign the PCI additions at the PCI management group. Start every new assignment in Audit for 2 weeks, review non-compliant resources, then switch to Deny.",
+  "definitions": {
+    "cnb-allowed-locations": {
+      "displayName": "CanNet: allowed regions",
+      "mode": "Indexed",
+      "parameters": {
+        "allowedLocations": {
+          "type": "Array",
+          "defaultValue": ["southafricanorth", "southafricawest", "global"]
+        }
+      },
+      "policyRule": {
+        "if": { "not": { "field": "location", "in": "[parameters('allowedLocations')]" } },
+        "then": { "effect": "deny" }
+      }
+    },
+    "cnb-require-tags": {
+      "displayName": "CanNet: owner, dataClassification and environment tags required",
+      "mode": "Indexed",
+      "parameters": {},
+      "policyRule": {
+        "if": {
+          "anyOf": [
+            { "field": "tags['owner']", "exists": "false" },
+            { "field": "tags['dataClassification']", "exists": "false" },
+            { "field": "tags['environment']", "exists": "false" }
+          ]
+        },
+        "then": { "effect": "deny" }
+      }
+    },
+    "cnb-deny-public-ip": {
+      "displayName": "CanNet: no public IP addresses outside the Connectivity subscription",
+      "mode": "All",
+      "parameters": {},
+      "policyRule": {
+        "if": { "field": "type", "equals": "Microsoft.Network/publicIPAddresses" },
+        "then": { "effect": "deny" }
+      }
+    },
+    "cnb-deny-paas-public-access": {
+      "displayName": "CanNet: PaaS services must disable public network access",
+      "mode": "All",
+      "parameters": {},
+      "policyRule": {
+        "if": {
+          "anyOf": [
+            {
+              "allOf": [
+                { "field": "type", "equals": "Microsoft.KeyVault/vaults" },
+                { "field": "Microsoft.KeyVault/vaults/publicNetworkAccess", "notEquals": "Disabled" }
+              ]
+            },
+            {
+              "allOf": [
+                { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+                { "field": "Microsoft.Storage/storageAccounts/publicNetworkAccess", "notEquals": "Disabled" }
+              ]
+            },
+            {
+              "allOf": [
+                { "field": "type", "equals": "Microsoft.Sql/servers" },
+                { "field": "Microsoft.Sql/servers/publicNetworkAccess", "notEquals": "Disabled" }
+              ]
+            },
+            {
+              "allOf": [
+                { "field": "type", "equals": "Microsoft.Web/sites" },
+                { "field": "Microsoft.Web/sites/publicNetworkAccess", "notEquals": "Disabled" },
+                { "field": "tags['exposure']", "notEquals": "internet" }
+              ]
+            }
+          ]
+        },
+        "then": { "effect": "deny" }
+      }
+    },
+    "cnb-storage-secure-transfer": {
+      "displayName": "CanNet: storage requires HTTPS and TLS 1.2",
+      "mode": "Indexed",
+      "parameters": {},
+      "policyRule": {
+        "if": {
+          "allOf": [
+            { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+            {
+              "anyOf": [
+                { "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly", "notEquals": "true" },
+                { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" },
+                { "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess", "notEquals": "false" }
+              ]
+            }
+          ]
+        },
+        "then": { "effect": "deny" }
+      }
+    },
+    "cnb-pci-deny-spoke-peering": {
+      "displayName": "CanNet PCI: CDE VNets may peer only with the hub",
+      "mode": "All",
+      "parameters": {
+        "hubVnetId": { "type": "String" }
+      },
+      "policyRule": {
+        "if": {
+          "allOf": [
+            { "field": "type", "equals": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings" },
+            {
+              "field": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings/remoteVirtualNetwork.id",
+              "notEquals": "[parameters('hubVnetId')]"
+            }
+          ]
+        },
+        "then": { "effect": "deny" }
+      }
+    }
+  },
+  "builtInInitiativesToAssign": {
+    "_comment": "Assign these Microsoft built-in initiatives by display name in the portal or with az policy set-definition list --query \"[?displayName=='...']\". Look up the IDs in your tenant rather than copying IDs from documents.",
+    "rootManagementGroup": ["Microsoft cloud security benchmark", "CIS Microsoft Azure Foundations Benchmark (latest version)"],
+    "pciManagementGroup": ["PCI DSS v4"],
+    "iso": ["ISO 27001:2013"]
+  }
+}

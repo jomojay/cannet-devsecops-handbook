@@ -1,0 +1,19 @@
+# CanNet Checkov configuration (handbook chapter 10).
+# Every skip MUST state why it is safe and who approved it. AppSec reviews this file in every PR.
+compact: true
+quiet: true
+skip-check:
+  # Threat intelligence is set to Deny on the firewall POLICY (threatIntelMode), which is the
+  # supported place for Premium firewalls. Checkov only inspects the firewall resource. AppSec, 2026-12.
+  - CKV_AZURE_216
+  # The Kubernetes dashboard add-on was removed from AKS; there is nothing to disable. AppSec, 2026-12.
+  - CKV_AZURE_8
+  # Authorized IP ranges apply to PUBLIC API servers. CanNet clusters are private
+  # (enablePrivateCluster: true), which is stronger. AppSec, 2026-12.
+  - CKV_AZURE_6
+  # Secret rotation IS enabled (azureKeyvaultSecretsProvider.config.enableSecretRotation = 'true');
+  # the check does not recognise the string value. Verified in the compiled template. AppSec, 2026-12.
+  - CKV_AZURE_172
+  # Microsoft_DefaultRuleSet 2.1 includes the Log4Shell (CVE-2021-44228) rules; the check looks
+  # for the older OWASP CRS rule IDs only. AppSec, 2026-12.
+  - CKV_AZURE_135

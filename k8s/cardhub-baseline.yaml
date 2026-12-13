@@ -1,0 +1,160 @@
+# Hardened Kubernetes baseline for a CanNet service (handbook chapter 11), using P2 CardHub.
+# Namespace with Pod Security "restricted", default-deny networking, Workload ID, hardened pod.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cardhub
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    cannet.example/signed-images: required
+    cannet.example/pci-scope: "in-scope"
+---
+# 1. Deny all traffic in and out of the namespace by default
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: cardhub
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# 2. Allow only the internal ingress controller to reach the API on 8443
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-api
+  namespace: cardhub
+spec:
+  podSelector:
+    matchLabels:
+      app: cardhub-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-internal
+      ports:
+        - protocol: TCP
+          port: 8443
+---
+# 3. Allow DNS, and HTTPS to private endpoints (SQL, Key Vault, Managed HSM) in the spoke
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-dns-and-private-endpoints
+  namespace: cardhub
+spec:
+  podSelector:
+    matchLabels:
+      app: cardhub-api
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:
+        - ipBlock:
+            cidr: 10.20.1.0/24     # snet-private-endpoints in the CardHub spoke
+      ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 1433 }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cardhub-api
+  namespace: cardhub
+  annotations:
+    azure.workload.identity/client-id: "00000000-0000-0000-0000-000000000000"  # user-assigned identity
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cardhub-api
+  namespace: cardhub
+  labels:
+    app: cardhub-api
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: cardhub-api
+  template:
+    metadata:
+      labels:
+        app: cardhub-api
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: cardhub-api
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: cardhub-api
+      containers:
+        - name: api
+          # Deployed by digest from the pipeline; the tag is never used in production
+          image: cannetacr.azurecr.io/cardhub-api@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8443
+          env:
+            - name: KEY_VAULT_URL
+              value: https://kv-cardhub-prod.vault.azure.net
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8443, scheme: HTTPS }
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8443, scheme: HTTPS }
+            periodSeconds: 5
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cardhub-api
+  namespace: cardhub
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: cardhub-api
