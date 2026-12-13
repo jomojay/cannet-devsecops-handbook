@@ -3,6 +3,11 @@
 Handbook chapter 17. Run every lab on your own laptop or a sandbox subscription. Never point these
 tools at CanNet systems or anything you do not own or have written permission to test.
 
+> **Portfolio project kits.** The ten `pp-*` folders beside this file are the full lab kits for the
+> portfolio projects PP-01 to PP-10 (handbook chapter 19): starter code, deliberately broken changes,
+> reference solutions, tested tooling and real expected output. The short exercises below are a quick
+> warm-up; the `pp-*` kits are the graded projects you showcase.
+
 Prerequisites: Docker Desktop, Git, Python 3.12, Node.js 20+, VS Code, Burp Suite Professional
 (Community works for most labs), a free GitHub account, a free SonarCloud organisation.
 
