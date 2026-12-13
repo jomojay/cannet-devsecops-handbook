@@ -1,0 +1,16 @@
+{
+  "_comment": "POST https://dev.azure.com/{org}/{project}/_apis/pipelines/checks/configurations?api-version=7.1-preview.1  (one per protected resource). Any pipeline that uses this service connection or environment must extend cannet-security-template.yml from the security-workflows repository at a protected ref, or the run stops before it touches Azure.",
+  "type": { "id": "4020e66e-b0f3-47e1-bc88-48f3cc59b5f3", "name": "ExtendsCheck" },
+  "settings": {
+    "extendsChecks": [
+      {
+        "repositoryType": "git",
+        "repositoryName": "Platform/security-workflows",
+        "repositoryRef": "refs/heads/main",
+        "templatePath": "azure-pipelines/cannet-security-template.yml"
+      }
+    ]
+  },
+  "resource": { "type": "endpoint", "id": "<service-connection-id>", "name": "sc-cardhub-prod" },
+  "timeout": 43200
+}

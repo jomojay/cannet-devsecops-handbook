@@ -107,6 +107,19 @@ jobs:
           projectversion: ${{ github.sha }}
           bomfilename: sbom.cdx.json
           autocreate: true
+      - name: Dependency-Track policy gate (FAIL violations block the release)
+        if: github.event_name == 'push'
+        env:
+          DTRACK_URL: ${{ secrets.DTRACK_URL }}
+          DTRACK_API_KEY: ${{ secrets.DTRACK_API_KEY }}
+        run: |
+          sleep 60   # BOM processing is asynchronous; v5 resumes work durably but is not instant
+          uuid=$(curl -sf -H "X-Api-Key: $DTRACK_API_KEY" \
+            "$DTRACK_URL/api/v1/project/lookup?name=${{ env.APP_NAME }}&version=${{ github.sha }}" | jq -r .uuid)
+          fails=$(curl -sf -H "X-Api-Key: $DTRACK_API_KEY" "$DTRACK_URL/api/v1/violation/project/$uuid" \
+            | jq '[.[] | select(.policyCondition.policy.violationState=="FAIL" and (.analysis.isSuppressed|not))] | length')
+          echo "FAIL policy violations: $fails"
+          test "$fails" -eq 0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -240,14 +253,20 @@ jobs:
         env:
           DOJO_URL: ${{ secrets.DOJO_URL }}
           DOJO_API_KEY: ${{ secrets.DOJO_API_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           pip install requests
+          # SonarQube Cloud findings are pushed (DefectDojo 3.5 removed the pull connector)
+          python platform/sonarqube-cloud/export_findings.py --org cannet-bank \
+            --project "cannet-bank_${{ env.APP_NAME }}" --branch "${{ github.ref_name }}" --out reports/sonar
           python scripts/defectdojo/import_scan.py --product "${{ env.PRODUCT }}" --engagement "CI ${{ github.ref_name }}" \
             --build "${{ github.sha }}" \
             --scan "Trivy Scan=reports/sca-reports/trivy-fs.json" \
             --scan "Trivy Scan=reports/image-reports/trivy-image.json" \
             --scan "Checkov Scan=reports/iac-reports/checkov.json" \
-            --scan "ZAP Scan=reports/dast-reports/zap.xml"
+            --scan "ZAP Scan=reports/dast-reports/zap.xml" \
+            --scan "SonarQube Scan=reports/sonar-issues.json" \
+            --scan "SonarQube Scan=reports/sonar-hotspots.json"
 
   # 8. Production: protected environment with required reviewers (CAB for T0)
   deploy-prod:

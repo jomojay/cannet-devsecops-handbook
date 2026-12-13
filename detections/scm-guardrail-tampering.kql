@@ -1,0 +1,27 @@
+// Rule: Source control guardrail tampering or bypass | Severity: High | Every 15 min, look back 15 min
+// MITRE: T1195.002 Compromise Software Supply Chain; T1562.001 Impair Defenses
+// Any change to rulesets or branch protection, any admin override, or any Azure DevOps policy
+// bypass is a release-control event: the SOC confirms a change ticket (and PIM activation for the
+// break-glass team) within 30 minutes or raises an incident. Handbook chapter 07.1.
+// Tables: GitHub audit log via the Microsoft Sentinel GitHub connector (GitHubAuditLogsV2_CL on
+// current connector versions; GitHubAuditLogPolling_CL on older ones) and Azure DevOps audit
+// streaming to Log Analytics (AzureDevOpsAuditing). Adjust the table names to your workspace.
+let github_actions = dynamic([
+    "repository_ruleset.create", "repository_ruleset.update", "repository_ruleset.destroy",
+    "protected_branch.destroy", "protected_branch.policy_override",
+    "protected_branch.update_admin_enforced", "protected_branch.update_required_status_checks_enforcement_level",
+    "org.members_can_update_protected_branches.enable", "environment.update_protection_rule",
+    "environment.remove_protection_rule"]);
+let gh = GitHubAuditLogsV2_CL
+    | where action_s in (github_actions)
+    | project TimeGenerated, Platform = "GitHub", Action = action_s, Actor = actor_s,
+              Target = coalesce(repo_s, org_s), Detail = tostring(pack_all());
+let ado = AzureDevOpsAuditing
+    | where OperationName has_any ("Policy.PolicyConfigRemoved", "Policy.PolicyConfigModified",
+                                   "Git.RefUpdatePoliciesBypassed", "Git.PullRequestPoliciesBypassed",
+                                   "Security.ModifyPermission", "Pipelines.ResourceCheckDeleted")
+    | project TimeGenerated, Platform = "AzureDevOps", Action = OperationName, Actor = ActorUPN,
+              Target = ProjectName, Detail = tostring(Data);
+union gh, ado
+| summarize Events = count(), Actions = make_set(Action), FirstSeen = min(TimeGenerated) by Platform, Actor, Target
+| extend Severity = iff(Actions has_any ("policy_override", "Bypassed", "destroy", "Removed"), "High", "Medium")

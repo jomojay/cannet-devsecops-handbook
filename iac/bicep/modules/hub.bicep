@@ -10,6 +10,10 @@ param prefix string
 @description('Hub address space')
 param addressSpace string = '10.0.0.0/16'
 
+@description('Premium in production (IDPS, TLS inspection). Standard is allowed for short-lived labs to reduce cost.')
+@allowed([ 'Premium', 'Standard' ])
+param firewallTier string = 'Premium'
+
 @description('Log Analytics workspace ID for diagnostics')
 param logAnalyticsWorkspaceId string
 
@@ -47,11 +51,9 @@ resource fwPolicy 'Microsoft.Network/firewallPolicies@2024-05-01' = {
   location: location
   tags: tags
   properties: {
-    sku: { tier: 'Premium' }
+    sku: { tier: firewallTier }
     threatIntelMode: 'Deny'
-    intrusionDetection: {
-      mode: 'Deny'
-    }
+    intrusionDetection: firewallTier == 'Premium' ? { mode: 'Deny' } : null
     dnsSettings: { enableProxy: true }
   }
 }
@@ -96,7 +98,7 @@ resource firewall 'Microsoft.Network/azureFirewalls@2024-05-01' = {
   zones: [ '1', '2', '3' ]
   dependsOn: [ fwRules ]
   properties: {
-    sku: { name: 'AZFW_VNet', tier: 'Premium' }
+    sku: { name: 'AZFW_VNet', tier: firewallTier }
     firewallPolicy: { id: fwPolicy.id }
     ipConfigurations: [
       {

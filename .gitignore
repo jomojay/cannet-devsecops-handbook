@@ -1,7 +1,7 @@
-__pycache__/
-.pytest_cache/
-node_modules/
 *.burp
-.env
-*.pem
 *.key
+*.pem
+.env
+.pytest_cache/
+__pycache__/
+node_modules/

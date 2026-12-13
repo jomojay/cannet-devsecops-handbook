@@ -1,0 +1,308 @@
+# CanNet portfolio projects: what the progress checker looks for (handbook chapter 19).
+version: 1
+readme_sections:
+- Problem
+- What I built
+- Architecture
+- Evidence
+- Results
+- What I learned
+- How to reproduce
+projects:
+- id: PP-01
+  title: 'Map the bank: architecture and threat model'
+  folder: projects/PP-01-map-the-bank
+  checks:
+  - weight: 15
+    type: file
+    desc: As-built diagram exported
+    path: diagrams/as-built.png
+  - weight: 15
+    type: file
+    desc: Hardened diagram exported
+    path: diagrams/hardened.png
+  - weight: 10
+    type: glob
+    desc: Editable diagram source committed
+    path: diagrams/source/*
+  - weight: 25
+    type: contains
+    desc: Threat model with STRIDE table
+    path: threat-model.md
+    phrase: STRIDE
+  - weight: 15
+    type: contains
+    desc: Requirements with acceptance tests
+    path: security-requirements.md
+    phrase: Acceptance
+  - weight: 20
+    type: readme
+    desc: README complete (all template sections filled)
+    path: README.md
+- id: PP-02
+  title: 'Lock the main branch: rulesets and branch policy'
+  folder: projects/PP-02-lock-the-main-branch
+  checks:
+  - weight: 20
+    type: glob
+    desc: Rulesets committed as code
+    path: rulesets/*.json
+  - weight: 10
+    type: file
+    desc: CODEOWNERS present
+    path: CODEOWNERS
+  - weight: 30
+    type: mincount
+    desc: At least four bypass attempts evidenced
+    path: evidence/bypass-*.png
+    min: 4
+  - weight: 20
+    type: file
+    desc: Drift check evidence
+    path: evidence/branch-protection-evidence.csv
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-03
+  title: Build the secure pipeline
+  folder: projects/PP-03-secure-pipeline
+  checks:
+  - weight: 15
+    type: glob
+    desc: Pipeline committed
+    path: .github/workflows/*.yml
+  - weight: 10
+    type: file
+    desc: Sonar configuration
+    path: sonar-project.properties
+  - weight: 25
+    type: mincount
+    desc: Three failing gates evidenced
+    path: evidence/red-*.png
+    min: 3
+  - weight: 10
+    type: file
+    desc: Passing pull request
+    path: evidence/green-pr.png
+  - weight: 10
+    type: contains
+    desc: SBOM committed
+    path: sbom.cdx.json
+    phrase: CycloneDX
+  - weight: 10
+    type: file
+    desc: Control map
+    path: control-map.md
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-04
+  title: Run the vulnerability management hub
+  folder: projects/PP-04-vulnerability-hub
+  checks:
+  - weight: 10
+    type: file
+    desc: Hierarchy as code
+    path: config/hierarchy.yaml
+  - weight: 15
+    type: file
+    desc: DefectDojo dashboard
+    path: evidence/dojo-dashboard.png
+  - weight: 15
+    type: file
+    desc: Dependency-Track project
+    path: evidence/dtrack-project.png
+  - weight: 15
+    type: glob
+    desc: Re-import evidence
+    path: evidence/reimport-*.png
+  - weight: 10
+    type: file
+    desc: Risk acceptance
+    path: evidence/risk-acceptance.png
+  - weight: 15
+    type: contains
+    desc: Metrics with SLA compliance
+    path: metrics.md
+    phrase: SLA
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-05
+  title: Deploy a secure landing zone
+  folder: projects/PP-05-secure-landing-zone
+  checks:
+  - weight: 10
+    type: glob
+    desc: IaC committed
+    path: iac/*
+  - weight: 15
+    type: contains
+    desc: Checkov clean
+    path: evidence/checkov-clean.txt
+    phrase: 'Failed checks: 0'
+  - weight: 25
+    type: mincount
+    desc: Two policy denials evidenced
+    path: evidence/policy-deny-*.png
+    min: 2
+  - weight: 10
+    type: file
+    desc: Budget alert
+    path: evidence/budget-alert.png
+  - weight: 20
+    type: file
+    desc: Network diagram
+    path: diagrams/landing-zone.png
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-06
+  title: 'Remove the secrets: identity, OIDC and Key Vault'
+  folder: projects/PP-06-identity-and-secrets
+  checks:
+  - weight: 20
+    type: file
+    desc: OIDC pipeline run
+    path: evidence/oidc-run.png
+  - weight: 10
+    type: file
+    desc: No client secrets
+    path: evidence/no-client-secret.png
+  - weight: 20
+    type: file
+    desc: Managed identity read
+    path: evidence/managed-identity-read.png
+  - weight: 20
+    type: contains
+    desc: Leak drill with rotation
+    path: leak-drill.md
+    phrase: rotate
+  - weight: 10
+    type: file
+    desc: PIM design
+    path: pim-design.md
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-07
+  title: 'Only signed images run: container trust chain'
+  folder: projects/PP-07-container-trust
+  checks:
+  - weight: 10
+    type: file
+    desc: Hardened Dockerfile
+    path: Dockerfile
+  - weight: 15
+    type: file
+    desc: Scan before
+    path: evidence/trivy-before.json
+  - weight: 15
+    type: file
+    desc: Scan after
+    path: evidence/trivy-after.json
+  - weight: 10
+    type: glob
+    desc: Policies as code
+    path: policies/*.yaml
+  - weight: 20
+    type: mincount
+    desc: Three admission results
+    path: evidence/admission-*.png
+    min: 3
+  - weight: 10
+    type: file
+    desc: Diagram
+    path: diagrams/trust-chain.png
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-08
+  title: Penetration test a bank API
+  folder: projects/PP-08-pentest-a-bank-api
+  checks:
+  - weight: 10
+    type: file
+    desc: Rules of engagement
+    path: roe.md
+  - weight: 30
+    type: contains
+    desc: Report with CVSS scores
+    path: report.md
+    phrase: CVSS
+  - weight: 25
+    type: mincount
+    desc: Four findings evidenced
+    path: evidence/finding-*.png
+    min: 4
+  - weight: 15
+    type: file
+    desc: Findings tracked
+    path: evidence/dojo-engagement.png
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-09
+  title: 'Detect and respond: SIEM rules and regulator clocks'
+  folder: projects/PP-09-detect-and-respond
+  checks:
+  - weight: 15
+    type: glob
+    desc: Rules as code
+    path: detections/*.kql
+  - weight: 25
+    type: mincount
+    desc: Two incidents evidenced
+    path: evidence/incident-*.png
+    min: 2
+  - weight: 20
+    type: file
+    desc: Runbook
+    path: runbook.md
+  - weight: 20
+    type: contains
+    desc: Tabletop with regulator clocks
+    path: tabletop.md
+    phrase: DORA
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md
+- id: PP-10
+  title: Secure the AI assistant
+  folder: projects/PP-10-secure-the-ai-assistant
+  checks:
+  - weight: 10
+    type: glob
+    desc: App committed
+    path: app/*
+  - weight: 15
+    type: contains
+    desc: LLM threat model
+    path: threat-model.md
+    phrase: LLM
+  - weight: 20
+    type: mincount
+    desc: Attacks before
+    path: evidence/attack-before-*.png
+    min: 2
+  - weight: 20
+    type: mincount
+    desc: Attacks after
+    path: evidence/attack-after-*.png
+    min: 2
+  - weight: 15
+    type: file
+    desc: Comparison
+    path: results.md
+  - weight: 20
+    type: readme
+    desc: README complete
+    path: README.md

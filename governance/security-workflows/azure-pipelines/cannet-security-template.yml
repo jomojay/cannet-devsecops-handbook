@@ -1,0 +1,105 @@
+# CanNet required extends template for Azure Pipelines (handbook chapter 07.1).
+# Lives in Platform/security-workflows. Production service connections and environments carry a
+# "Required template" check pointing here, so a pipeline that does not extend this file cannot deploy.
+#
+# Application pipeline:
+#   resources:
+#     repositories:
+#       - repository: security
+#         type: git
+#         name: Platform/security-workflows
+#         ref: refs/tags/v1.4.0
+#   extends:
+#     template: azure-pipelines/cannet-security-template.yml@security
+#     parameters:
+#       appStages:
+#         - stage: Build
+#           jobs: [ ... ]
+#
+# The template always runs the Verify stage first, makes every application stage depend on it, and
+# rejects application steps that try to switch off the gates (continueOnError, or tasks on the deny list).
+
+parameters:
+  - name: appStages
+    type: stageList
+    default: []
+
+variables:
+  - group: vg-security
+  - name: trivyVersion
+    value: "0.69.3"
+
+stages:
+  - stage: Verify
+    displayName: Security gates
+    jobs:
+      - job: Secrets
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - script: |
+              docker run --rm -v "$(Build.SourcesDirectory):/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+                detect --source /repo --redact --exit-code 1 --report-format sarif --report-path /repo/gitleaks.sarif
+            displayName: gitleaks
+
+      - job: SAST
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - task: SonarCloudPrepare@3
+            inputs:
+              SonarQube: sc-sonarcloud
+              organization: cannet-bank
+              scannerMode: cli
+              configMode: manual
+              cliProjectKey: cannet-bank_$(appName)
+              cliSources: src
+              extraProperties: |
+                sonar.qualitygate.wait=true
+          - task: SonarCloudAnalyze@3
+          - task: SonarCloudPublish@3
+            inputs:
+              pollingTimeoutSec: "300"
+
+      - job: SCA_IaC
+        steps:
+          - script: |
+              curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v$(trivyVersion)
+              trivy fs --scanners vuln,license --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
+                --format json --output trivy-fs.json .
+              trivy fs --format cyclonedx --output sbom.cdx.json .
+            displayName: Trivy SCA and SBOM
+          - script: |
+              pip install checkov
+              # Compile Bicep to ARM first; Checkov scans the ARM JSON reliably
+              for f in $(find deploy -name 'main.bicep'); do az bicep build --file "$f" --outfile "${f%.bicep}.json"; done
+              checkov -d deploy/ --framework arm terraform kubernetes dockerfile --config-file .checkov.yaml \
+                -o cli -o json --output-file-path console,checkov.json
+            displayName: Checkov IaC scan
+          - publish: $(System.DefaultWorkingDirectory)
+            artifact: reports
+            condition: always()
+
+  # Application stages run after Verify, in the order given. A stage may not set dependsOn or
+  # condition: either could let it run in parallel with, or despite, a failed Verify stage.
+  - ${{ each stage in parameters.appStages }}:
+    - ${{ each pair in stage }}:
+        ${{ if or(eq(pair.key, 'dependsOn'), eq(pair.key, 'condition')) }}:
+          "Rejected by cannet-security-template: stages may not set ${{ pair.key }}": error
+        ${{ elseif eq(pair.key, 'jobs') }}:
+          jobs:
+            - ${{ each job in pair.value }}:
+              - ${{ each jobpair in job }}:
+                  ${{ if eq(jobpair.key, 'steps') }}:
+                    steps:
+                      - ${{ each step in jobpair.value }}:
+                        - ${{ if eq(step.continueOnError, true) }}:
+                          - "Rejected by cannet-security-template: continueOnError is not allowed": error
+                        - ${{ elseif startsWith(step.task, 'SonarCloud') }}:
+                          - "Rejected by cannet-security-template: SonarCloud tasks are reserved to the template": error
+                        - ${{ else }}:
+                          - ${{ step }}
+                  ${{ else }}:
+                    ${{ jobpair.key }}: ${{ jobpair.value }}
+        ${{ else }}:
+          ${{ pair.key }}: ${{ pair.value }}

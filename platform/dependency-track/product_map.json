@@ -1,0 +1,9 @@
+{
+  "mobile-bff": "P1 CanNet Mobile",
+  "mobile-app": "P1 CanNet Mobile",
+  "cardhub-api": "P2 CardHub",
+  "openapi-gateway": "P3 CanNet Open API",
+  "business-saas": "P4 CanNet Business",
+  "atlas-portal": "P5 Atlas",
+  "bridge-adapter": "P6 Project Bridge"
+}

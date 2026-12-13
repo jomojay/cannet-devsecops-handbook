@@ -1,0 +1,26 @@
+# Copy to .github/CODEOWNERS in every application repository.
+# The default branch ruleset requires an approving review from a code owner, so changes to the
+# paths below cannot merge without the named team, however many other approvals they collect.
+
+# Default owners: the squad that owns the service
+*                               @cannet-bank/cardhub-squad
+
+# Pipelines and anything that can weaken a security gate: DevSecOps must approve
+/.github/                        @cannet-bank/devsecops
+/azure-pipelines*.yml            @cannet-bank/devsecops
+/.checkov.yaml                   @cannet-bank/devsecops
+/.gitleaks.toml                  @cannet-bank/devsecops
+/sonar-project.properties        @cannet-bank/devsecops
+/.zap/                           @cannet-bank/devsecops
+/renovate.json                   @cannet-bank/devsecops
+
+# Infrastructure and cluster manifests: platform plus DevSecOps
+/deploy/                         @cannet-bank/platform @cannet-bank/devsecops
+
+# Authentication, crypto and payment code paths: AppSec review
+/app/auth/                       @cannet-bank/appsec
+/app/crypto/                     @cannet-bank/appsec
+/app/payments/                   @cannet-bank/appsec
+
+# This file
+/.github/CODEOWNERS              @cannet-bank/devsecops

@@ -14,6 +14,10 @@ targetScope = 'resourceGroup'
 param location string = resourceGroup().location
 param prefix string = 'cnb-lab-weu'
 
+@description('Premium for production; Standard for a short-lived lab (PP-05) to reduce cost')
+@allowed([ 'Premium', 'Standard' ])
+param firewallTier string = 'Premium'
+
 @description('Entra ID group object IDs that may administer AKS (activated through PIM)')
 param aksAdminGroupObjectIds array
 
@@ -44,6 +48,7 @@ module hub 'modules/hub.bicep' = {
     prefix: prefix
     logAnalyticsWorkspaceId: law.id
     tags: tags
+    firewallTier: firewallTier
   }
 }
 

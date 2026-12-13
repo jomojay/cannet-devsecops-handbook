@@ -1,0 +1,49 @@
+# CanNet DefectDojo hierarchy and SLAs as code (handbook chapter 12.1).
+# DefectDojo 3.x labels Product Type as "Organization" and Product as "Asset" in the UI; the API
+# keeps the original names (product_types, products), which is what this file and the scripts use.
+sla_configurations:
+  - name: CanNet internet-facing
+    description: Tier 0/1 systems reachable from the internet
+    critical: 3
+    high: 15
+    medium: 60
+    low: 120
+  - name: CanNet internal
+    description: Systems reachable only from the bank network
+    critical: 7
+    high: 30
+    medium: 90
+    low: 180
+
+product_types:            # UI: Organizations. One per business line, so reports roll up for owners.
+  - name: Retail Digital Banking
+    critical_product: true
+  - name: Cards
+    critical_product: true
+  - name: Open Banking and Partners
+    critical_product: true
+  - name: SME Banking
+    critical_product: true
+  - name: Operations and Staff Systems
+    critical_product: false
+  - name: Core and Integration
+    critical_product: true
+  - name: Shared Platform
+    critical_product: false
+
+products:                 # UI: Assets. One per reference project (deployable group).
+  - {name: P1 CanNet Mobile, type: Retail Digital Banking, sla: CanNet internet-facing, criticality: high, tier: T1, exposure: internet-facing, owner_team: mobile-squad, description: Retail banking app and BFF API}
+  - {name: P2 CardHub, type: Cards, sla: CanNet internal, criticality: very high, tier: T0, exposure: internal, owner_team: cardhub-squad, description: Card issuing and management, PCI DSS cardholder data environment}
+  - {name: P3 CanNet Open API, type: Open Banking and Partners, sla: CanNet internet-facing, criticality: high, tier: T1, exposure: internet-facing, owner_team: openapi-squad, description: PSD2 and partner API platform}
+  - {name: P4 CanNet Business, type: SME Banking, sla: CanNet internet-facing, criticality: high, tier: T1, exposure: internet-facing, owner_team: business-squad, description: Multi-tenant SME SaaS}
+  - {name: P5 Atlas, type: Operations and Staff Systems, sla: CanNet internal, criticality: high, tier: T1, exposure: internal, owner_team: atlas-squad, description: Staff portal, credit model, AI assistant}
+  - {name: P6 Project Bridge, type: Core and Integration, sla: CanNet internal, criticality: very high, tier: T0, exposure: internal, owner_team: bridge-squad, description: Core banking integration layer}
+  - {name: X1 Cloud Platform, type: Shared Platform, sla: CanNet internal, criticality: high, tier: T1, exposure: internal, owner_team: platform, description: Landing zone, AKS, shared services (Defender for Cloud findings)}
+
+# Standing engagements created for every product. CI engagements are created per branch by the
+# pipeline (auto_create_context); pentest engagements are created by AppSec per test window.
+engagements:
+  - {name: CI main, engagement_type: CI/CD, deduplication_on_engagement: false}
+  - {name: DependencyTrack (production), engagement_type: CI/CD, deduplication_on_engagement: true}
+  - {name: SonarQube Cloud (main), engagement_type: CI/CD, deduplication_on_engagement: true}
+  - {name: Cloud posture (Defender), engagement_type: CI/CD, deduplication_on_engagement: true}

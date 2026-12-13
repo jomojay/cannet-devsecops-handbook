@@ -6,3 +6,6 @@ param prefix = 'cnb-lab-weu'
 param aksAdminGroupObjectIds = [
   '00000000-0000-0000-0000-000000000000'
 ]
+
+// Lab only: uncomment to cut cost for a short-lived deployment (portfolio project PP-05)
+// param firewallTier = 'Standard'

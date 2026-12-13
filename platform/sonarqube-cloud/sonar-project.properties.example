@@ -1,0 +1,26 @@
+# Copy to the root of an application repository as sonar-project.properties (handbook chapter 07.2).
+# The organisation ruleset protects this file: changing it needs a DevSecOps code owner approval.
+sonar.organization=cannet-bank
+sonar.projectKey=cannet-bank_cardhub-api
+sonar.projectName=P2 CardHub API
+
+# What to analyse
+sonar.sources=app
+sonar.tests=tests
+sonar.exclusions=**/migrations/**,**/vendor/**,**/*.min.js,**/node_modules/**
+sonar.test.inclusions=tests/**/*.py
+sonar.python.version=3.12
+
+# Coverage reports produced by the unit test step (Python: coverage.xml, JS/TS: lcov.info)
+sonar.python.coverage.reportPaths=coverage.xml
+sonar.javascript.lcov.reportPaths=coverage/lcov.info
+
+# Exclude only generated code from coverage; never exclude business logic to pass the gate
+sonar.coverage.exclusions=**/migrations/**,**/settings*.py,**/__init__.py
+
+# Fail the CI job when the quality gate fails (the scanner waits for the server-side result)
+sonar.qualitygate.wait=true
+sonar.qualitygate.timeout=300
+
+# Every project tags its risk tier and exposure, used for portfolio reports
+sonar.links.ci=https://github.com/cannet-bank/cardhub-api/actions

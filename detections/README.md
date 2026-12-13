@@ -11,6 +11,7 @@ rule name, severity, frequency, lookback and MITRE ATT&CK mapping to use when yo
 | `aks-exec-into-prod.kql` | `kubectl exec` or `attach` into a production namespace | Medium |
 | `customer-credential-stuffing.kql` | Many failed logins across many customers from one device or IP | High |
 | `virtual-card-velocity.kql` | More than 2 virtual USD cards created by one customer in 24 hours | High |
+| `scm-guardrail-tampering.kql` | Ruleset, branch protection or pipeline check changed, or a policy bypassed, in GitHub or Azure DevOps | High |
 
 Table and field names follow the Azure diagnostic settings used in `iac/bicep/`. Application events
 come from the custom table `CannetAppEvents_CL`, fed by a data collection rule that masks card

@@ -1,0 +1,14 @@
+__pycache__/
+.pytest_cache/
+node_modules/
+*.burp
+.env
+*.pem
+*.key
+*.tfstate*
+.env
+*.pem
+*.key
+*.pfx
+.terraform/
+__pycache__/

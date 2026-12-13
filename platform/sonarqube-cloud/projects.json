@@ -1,0 +1,9 @@
+[
+  {"key": "cannet-bank_mobile-bff", "name": "P1 CanNet Mobile BFF", "tier": "T1"},
+  {"key": "cannet-bank_mobile-app", "name": "P1 CanNet Mobile App", "tier": "T1"},
+  {"key": "cannet-bank_cardhub-api", "name": "P2 CardHub API", "tier": "T0"},
+  {"key": "cannet-bank_openapi-gateway", "name": "P3 CanNet Open API", "tier": "T1"},
+  {"key": "cannet-bank_business-saas", "name": "P4 CanNet Business", "tier": "T1"},
+  {"key": "cannet-bank_atlas-portal", "name": "P5 Atlas Staff Portal", "tier": "T1"},
+  {"key": "cannet-bank_bridge-adapter", "name": "P6 Project Bridge Adapter", "tier": "T0"}
+]

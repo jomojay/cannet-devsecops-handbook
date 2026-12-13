@@ -1,0 +1,27 @@
+{
+  "name": "cannet-protect-pipeline-and-security-config",
+  "target": "push",
+  "enforcement": "active",
+  "conditions": {
+    "repository_name": { "include": ["~ALL"], "exclude": ["security-workflows", "platform-*"], "protected": true }
+  },
+  "bypass_actors": [
+    { "actor_id": 0, "actor_type": "Team", "bypass_mode": "pull_request" }
+  ],
+  "rules": [
+    {
+      "type": "file_path_restriction",
+      "parameters": {
+        "restricted_file_paths": [
+          ".checkov.yaml",
+          ".gitleaks.toml",
+          "sonar-project.properties",
+          ".zap/rules.tsv",
+          ".github/CODEOWNERS"
+        ]
+      }
+    },
+    { "type": "max_file_size", "parameters": { "max_file_size": 10 } },
+    { "type": "file_extension_restriction", "parameters": { "restricted_file_extensions": ["*.pem", "*.pfx", "*.p12", "*.key", "*.jks", "*.tfstate"] } }
+  ]
+}
