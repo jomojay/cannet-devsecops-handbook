@@ -1,0 +1,16 @@
+%% PP-01 starter: CanNet hardened. Use the SAME numbers; label each control with the number it closes.
+flowchart LR
+  subgraph Internet
+    cust[Customers]
+  end
+  fd["Front Door Premium + WAF (closes W2)"]
+  subgraph Hub["Hub: Azure Firewall Premium (closes W3, W8)"]
+    fw[Firewall]
+  end
+  subgraph SpokeCards["PCI spoke: CardHub only"]
+    cardhub[CardHub API]
+  end
+  cust --> fd --> cardhub
+  cardhub -.private endpoint.-> sql[(Azure SQL: private only, Entra auth; closes W5)]
+  %% TODO: add the other spokes, Managed HSM, APIM with mTLS partners, Sentinel for both clouds,
+  %% the signed-image pipeline and PIM. Every W1 to W12 must appear exactly once as "closes Wn".

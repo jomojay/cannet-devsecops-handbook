@@ -1,0 +1,39 @@
+%% PP-01 reference answer: CanNet hardened, every control labelled with the weakness it closes
+flowchart LR
+  subgraph Internet
+    cust[Customers]
+    partner[Fintech partners]
+  end
+  admins["Named admins, PIM approval, phishing-resistant MFA (closes W1)"]
+  fd["Front Door Premium + WAF on every public app; origins private (closes W2)"]
+  apim["API Management: OAuth with mutual TLS per partner (closes W7)"]
+  subgraph Hub["Hub: Azure Firewall Premium inspects all traffic (closes W3)"]
+    fw[Firewall]
+  end
+  subgraph Spokes["One spoke per product; mTLS and workload identity inside (closes W4)"]
+    ib[Internet banking]
+    biz[CanNet Business]
+    assist["CanNet Assist on Azure OpenAI EU, private (closes W11)"]
+  end
+  subgraph PCI["PCI spoke: CardHub only"]
+    cardhub[CardHub API]
+    hsm["Managed HSM, dual control (closes W6)"]
+  end
+  sql[("Databases: private endpoints, Entra auth only (closes W5)")]
+  sentinel["Sentinel for Azure AND AWS, 12 months (closes W9, W12)"]
+  pipe["Rulesets, OIDC, signed images, admission control (closes W10)"]
+  subgraph Dublin["Dublin data centre"]
+    core[Core banking]
+  end
+  cust --> fd --> fw
+  partner --> apim --> fw
+  fw --> ib
+  fw --> biz
+  fw --> cardhub
+  cardhub --> hsm
+  ib -.private endpoint.-> sql
+  cardhub -.private endpoint.-> sql
+  fw -->|"only Project Bridge, listed APIs (closes W8)"| core
+  pipe --> Spokes
+  admins --> fw
+  Spokes --> sentinel

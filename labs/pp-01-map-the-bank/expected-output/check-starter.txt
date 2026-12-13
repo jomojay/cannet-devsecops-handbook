@@ -1,0 +1,9 @@
+Threats: 3 | STRIDE categories covered: 2/6 | Requirements: 2 | Acceptance tests: 2
+FAIL  Remove every TODO before you submit
+FAIL  T03: STRIDE column must use the letters S, T, R, I, D or E
+FAIL  T03: likelihood and impact must be numbers 1 to 3
+FAIL  Found 3 threats; at least 12 are required
+FAIL  No threat covers: Tampering, Repudiation, Denial of service, Elevation of privilege
+FAIL  T03: no decision in section 3
+FAIL  Found 2 requirements (SR-nn headings); at least 5 are required
+RESULT: FAIL (7 problem(s))

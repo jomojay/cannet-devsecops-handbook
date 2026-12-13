@@ -1,0 +1,22 @@
+%% PP-01 starter: CanNet as built. Add the missing pieces and the numbered weakness badges W1 to W12.
+flowchart LR
+  subgraph Internet
+    cust[Customers: mobile and web]
+    partner[Fintech partners]
+  end
+  subgraph Azure["Azure West Europe: ONE flat virtual network"]
+    waf[WAF on internet banking only]
+    ib[Internet banking]
+    cardhub[CardHub API]
+    sql[(Azure SQL: public access on)]
+  end
+  subgraph Dublin["Dublin data centre"]
+    core[Core banking]
+  end
+  cust --> waf --> ib
+  cust -->|"W2: default hostname, no WAF"| cardhub
+  ib --> sql
+  cardhub --> sql
+  Azure ---|"W8: ExpressRoute any-to-any"| core
+  %% TODO: add partners and the API gateway (W7), the AI assistant (W11), the AWS subsidiary (W12),
+  %% the pipeline (W10), logging (W9), admin access (W1), keys (W6) and plain HTTP between services (W4).

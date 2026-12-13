@@ -1,0 +1,2 @@
+Threats: 14 | STRIDE categories covered: 6/6 | Requirements: 8 | Acceptance tests: 8
+RESULT: PASS

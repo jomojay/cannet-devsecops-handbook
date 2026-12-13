@@ -1,0 +1,38 @@
+%% PP-01 reference answer: CanNet as built, weaknesses W1 to W12
+flowchart LR
+  subgraph Internet
+    cust[Customers: mobile and web]
+    partner[Fintech partners]
+  end
+  admins["Admins: shared accounts, standing rights (W1)"]
+  subgraph Azure["Azure West Europe: ONE flat virtual network (W3)"]
+    waf[WAF on internet banking only]
+    ib[Internet banking]
+    biz[CanNet Business]
+    cardhub[CardHub API]
+    api["Partner API, static API keys (W7)"]
+    assist["CanNet Assist (W11)"]
+    sql[("Databases: public access, SQL logins (W5)")]
+    keys["Card keys held by app teams (W6)"]
+    logs["Logs kept 30 days, no SIEM (W9)"]
+  end
+  pipe["Pipelines: no branch policy, long-lived secrets (W10)"]
+  ai[Public AI API]
+  subgraph Dublin["Dublin data centre"]
+    core[Core banking]
+  end
+  subgraph AWS["AWS us-east-1: separate identities and logs (W12)"]
+    us[CanNet Payments Inc.]
+  end
+  cust --> waf --> ib
+  cust -->|"default hostnames, no WAF (W2)"| cardhub
+  cust --> biz
+  partner --> api
+  ib -->|"plain HTTP, keys in settings (W4)"| cardhub
+  ib --> sql
+  cardhub --> sql
+  cardhub --> keys
+  assist -->|customer data| ai
+  Azure ---|"ExpressRoute any-to-any (W8)"| core
+  pipe --> Azure
+  admins --> Azure
