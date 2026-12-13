@@ -1,0 +1,11 @@
+// Rule: Privileged Azure role activated through PIM | Severity: Medium | Every 15 min, look back 15 min
+// MITRE: T1098 Account Manipulation
+// Owner and User Access Administrator activations are allowed only with an approved change.
+// The SOC checks the justification against the change calendar.
+AuditLogs
+| where OperationName == "Add member to role completed (PIM activation)"
+| extend Role = tostring(TargetResources[0].displayName),
+         Actor = tostring(InitiatedBy.user.userPrincipalName),
+         Justification = tostring(AdditionalDetails[0].value)
+| where Role has_any ("Owner", "User Access Administrator")
+| project TimeGenerated, Actor, Role, Justification, Result, CorrelationId

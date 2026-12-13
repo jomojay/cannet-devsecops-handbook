@@ -1,0 +1,11 @@
+// Rule: Interactive exec into a production pod | Severity: Medium | Every 15 min, look back 15 min
+// MITRE: T1609 Container Administration Command
+// Break-glass debugging is allowed only with PIM activation and a ticket; the SOC confirms both.
+AzureDiagnostics
+| where Category == "kube-audit"
+| extend log = parse_json(log_s)
+| where tostring(log.objectRef.subresource) in ("exec", "attach")
+| extend Namespace = tostring(log.objectRef.namespace), Pod = tostring(log.objectRef.name),
+         User = tostring(log.user.username), Verb = tostring(log.verb)
+| where Namespace in ("cardhub", "mobile-bff", "openapi", "business", "bridge")
+| project TimeGenerated, Cluster = Resource, Namespace, Pod, User, Verb

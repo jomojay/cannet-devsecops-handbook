@@ -1,0 +1,8 @@
+// Rule: Break-glass account sign-in | Severity: High | Run every 5 min, look back 5 min
+// MITRE: T1078.004 Valid Accounts: Cloud Accounts
+// Any use of an emergency access account is an incident until proven otherwise.
+let breakGlass = dynamic(["bg-admin-01@cannet.example", "bg-admin-02@cannet.example"]);
+SigninLogs
+| where UserPrincipalName in~ (breakGlass)
+| project TimeGenerated, UserPrincipalName, ResultType, IPAddress, Location = tostring(LocationDetails.countryOrRegion),
+          AppDisplayName, ClientAppUsed, DeviceDetail

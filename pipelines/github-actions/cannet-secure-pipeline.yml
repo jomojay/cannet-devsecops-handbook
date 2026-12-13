@@ -120,10 +120,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Checkov's native Bicep parser does not understand every newer Bicep function, so compile
+      # to ARM JSON first (Azure CLI is preinstalled on GitHub-hosted runners) and scan that.
+      - name: Compile Bicep to ARM
+        run: |
+          for f in $(find deploy -name 'main.bicep'); do az bicep build --file "$f" --outfile "${f%.bicep}.json"; done
       - uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.3150.0
         with:
           directory: deploy/
-          framework: bicep,terraform,kubernetes,dockerfile
+          framework: arm,terraform,kubernetes,dockerfile
           config_file: .checkov.yaml
           output_format: cli,json
           output_file_path: console,checkov.json

@@ -1,0 +1,10 @@
+// Rule: Virtual USD card velocity | Severity: High | Every 15 min, look back 24 h
+// MITRE: T1657 Financial Theft. Business control from the CardHub threat model (threat T3, chapter 04).
+// The API also blocks a third card; this rule catches attempts and any bypass.
+CannetAppEvents_CL
+| where event_s in ("card.virtual_created", "card.virtual_create_blocked")
+| summarize Created = countif(event_s == "card.virtual_created"),
+            Blocked = countif(event_s == "card.virtual_create_blocked"),
+            Devices = make_set(device_id_s, 5)
+          by customer_ref_s
+| where Created > 2 or Blocked >= 3

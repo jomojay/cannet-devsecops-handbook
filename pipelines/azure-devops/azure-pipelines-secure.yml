@@ -70,7 +70,9 @@ stages:
             displayName: Trivy SCA and SBOM
           - script: |
               pip install checkov
-              checkov -d deploy/ --framework bicep terraform kubernetes dockerfile --config-file .checkov.yaml \
+              # Compile Bicep to ARM first; Checkov scans the ARM JSON reliably
+              for f in $(find deploy -name 'main.bicep'); do az bicep build --file "$f" --outfile "${f%.bicep}.json"; done
+              checkov -d deploy/ --framework arm terraform kubernetes dockerfile --config-file .checkov.yaml \
                 -o cli -o json --output-file-path console,checkov.json
             displayName: Checkov IaC scan
           - publish: $(System.DefaultWorkingDirectory)

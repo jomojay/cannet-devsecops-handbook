@@ -1,0 +1,13 @@
+// Rule: Key Vault secret read by an unexpected identity | Severity: High | Every 15 min, look back 1 h
+// MITRE: T1555 Credentials from Password Stores
+// Each production vault has an allow list of object IDs (its workload identity). Anything else
+// reading secrets, including humans, raises an alert. Maintain the watchlist "KeyVaultReaders".
+let allowed = _GetWatchlist("KeyVaultReaders") | project VaultName = tostring(VaultName), ObjectId = tostring(ObjectId);
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.KEYVAULT"
+| where OperationName in ("SecretGet", "SecretList", "SecretBackup")
+| where Resource has "PROD" or Resource has "prod"
+| extend ObjectId = tostring(identity_claim_oid_g), VaultName = tolower(Resource)
+| join kind=leftanti (allowed | extend VaultName = tolower(VaultName)) on VaultName, ObjectId
+| summarize Reads = count(), Secrets = make_set(requestUri_s, 20), FirstSeen = min(TimeGenerated)
+          by VaultName, ObjectId, CallerIPAddress
