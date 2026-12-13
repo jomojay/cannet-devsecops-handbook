@@ -1,0 +1,147 @@
+# CanNet Bank secure pipeline for Azure DevOps (legacy teams, e.g. P6 Project Bridge)
+# Handbook chapter 07. Same gates as the GitHub Actions pipeline, expressed as Azure Pipelines stages.
+#
+# Prerequisites:
+#   - Service connection "sc-cannet-acr" using workload identity federation (no client secret)
+#   - Variable group "vg-security" linked to Key Vault: SONAR_TOKEN, DTRACK_API_KEY, DOJO_API_KEY
+#   - SonarCloud extension installed, service connection "sc-sonarcloud"
+#   - Environments "staging" and "production" with approvals and checks configured
+
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+variables:
+  - group: vg-security
+  - name: appName
+    value: bridge-adapter
+  - name: product
+    value: "P6 Project Bridge"
+  - name: image
+    value: cannetacr.azurecr.io/bridge-adapter
+  - name: trivyVersion
+    value: "0.69.3"          # a known-good release; see the March 2026 Trivy compromise
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Verify
+    displayName: Security gates
+    jobs:
+      - job: Secrets
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - script: |
+              docker run --rm -v "$(Build.SourcesDirectory):/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+                detect --source /repo --redact --exit-code 1 --report-format sarif --report-path /repo/gitleaks.sarif
+            displayName: gitleaks
+
+      - job: SAST
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - task: SonarCloudPrepare@3
+            inputs:
+              SonarQube: sc-sonarcloud
+              organization: cannet-bank
+              scannerMode: cli
+              configMode: manual
+              cliProjectKey: cannet-bank_$(appName)
+              cliSources: src
+              extraProperties: |
+                sonar.qualitygate.wait=true
+          - task: SonarCloudAnalyze@3
+          - task: SonarCloudPublish@3
+            inputs:
+              pollingTimeoutSec: "300"
+
+      - job: SCA_IaC
+        steps:
+          - script: |
+              curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v$(trivyVersion)
+              trivy fs --scanners vuln,license --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
+                --format json --output trivy-fs.json .
+              trivy fs --format cyclonedx --output sbom.cdx.json .
+            displayName: Trivy SCA and SBOM
+          - script: |
+              pip install checkov
+              checkov -d deploy/ --framework bicep terraform kubernetes dockerfile --config-file .checkov.yaml \
+                -o cli -o json --output-file-path console,checkov.json
+            displayName: Checkov IaC scan
+          - publish: $(System.DefaultWorkingDirectory)
+            artifact: reports
+            condition: always()
+
+  - stage: Build
+    dependsOn: Verify
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: Image
+        steps:
+          - task: Docker@2
+            inputs:
+              containerRegistry: sc-cannet-acr
+              repository: bridge-adapter
+              command: buildAndPush
+              tags: $(Build.SourceVersion)
+          - script: |
+              trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 $(image):$(Build.SourceVersion)
+            displayName: Image vulnerability gate
+          - task: AzureCLI@2
+            displayName: Sign image with cosign key in Key Vault
+            inputs:
+              azureSubscription: sc-cannet-acr
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                DIGEST=$(az acr repository show --name cannetacr --image bridge-adapter:$(Build.SourceVersion) --query digest -o tsv)
+                cosign sign --yes --key azurekms://cannet-kv.vault.azure.net/cosign $(image)@$DIGEST
+
+  - stage: Staging
+    dependsOn: Build
+    jobs:
+      - deployment: DeployAndDast
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo "Deploy with Helm or kubectl by digest here"
+                - script: |
+                    docker run --rm -v $(Pipeline.Workspace):/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
+                      zap-api-scan.py -t https://bridge-staging.internal.cannet.example/openapi.json -f openapi -x zap.xml
+                  displayName: OWASP ZAP API scan
+
+  - stage: Publish
+    dependsOn: [Verify, Staging]
+    condition: always()
+    jobs:
+      - job: DefectDojo
+        steps:
+          - download: current
+            artifact: reports
+          - script: |
+              pip install requests
+              python scripts/defectdojo/import_scan.py --product "$(product)" --engagement "CI main" \
+                --build "$(Build.SourceVersion)" \
+                --scan "Trivy Scan=$(Pipeline.Workspace)/reports/trivy-fs.json" \
+                --scan "Checkov Scan=$(Pipeline.Workspace)/reports/checkov.json"
+            env:
+              DOJO_URL: https://defectdojo.internal.cannet.example
+              DOJO_API_KEY: $(DOJO_API_KEY)
+
+  - stage: Production
+    dependsOn: Staging
+    jobs:
+      - deployment: Deploy
+        environment: production     # approvals: release manager + CAB for Tier 0
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo "Deploy signed digest; Kyverno verifies signature at admission"

@@ -1,0 +1,9 @@
+{
+  "P1 CanNet Mobile": "digital-channels-squad@cannet.example",
+  "P2 CardHub": "cards-squad@cannet.example",
+  "P3 CanNet Open API": "open-banking-squad@cannet.example",
+  "P4 CanNet Business": "sme-platform-squad@cannet.example",
+  "P5 Atlas": "operations-tools-squad@cannet.example",
+  "P6 Project Bridge": "integration-squad@cannet.example",
+  "Platform": "platform-engineering@cannet.example"
+}

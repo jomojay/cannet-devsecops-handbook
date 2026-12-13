@@ -1,0 +1,266 @@
+# CanNet Bank secure delivery pipeline (GitHub Actions)
+# Handbook chapter 07. Copy to .github/workflows/ in an application repository.
+#
+# Stages: secrets -> SAST -> SCA + SBOM -> IaC -> build, scan, sign, attest -> deploy staging -> DAST
+#         -> publish findings to DefectDojo -> production (manual approval)
+#
+# Every third-party action is pinned to a full commit SHA. Version tags can be moved by an
+# attacker (see the Trivy GitHub Actions compromise of March 2026). Dependabot keeps the SHAs current.
+#
+# Required repository secrets / variables:
+#   SONAR_TOKEN, GITLEAKS_LICENSE (organisation accounts only), DTRACK_URL, DTRACK_API_KEY,
+#   DOJO_URL, DOJO_API_KEY, AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID (variables),
+#   ACR_NAME, AKS_RG, AKS_STAGING, AKS_PROD, COSIGN_KEY_URI (e.g. azurekms://cannet-kv.vault.azure.net/cosign)
+
+name: cannet-secure-pipeline
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_NAME: cardhub-api
+  PRODUCT: "P2 CardHub"
+  IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/cardhub-api
+  FAIL_ON: CRITICAL,HIGH
+
+jobs:
+  # 1. Secrets: stop credentials before they spread
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  # 2. SAST: SonarCloud (SonarQube Cloud) with the quality gate enforced
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Unit tests with coverage
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+          pytest --cov=app --cov-report=xml
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=cannet-bank
+            -Dsonar.projectKey=cannet-bank_${{ env.APP_NAME }}
+            -Dsonar.python.coverage.reportPaths=coverage.xml
+            -Dsonar.qualitygate.wait=true
+
+  # 3. SCA: SBOM, vulnerable dependency gate, DependencyTrack upload
+  sca:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+      - name: Dependency vulnerability gate
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,license
+          severity: ${{ env.FAIL_ON }}
+          ignore-unfixed: true
+          exit-code: "1"
+          format: json
+          output: trivy-fs.json
+      - name: Upload SBOM to DependencyTrack
+        if: github.event_name == 'push'
+        uses: DependencyTrack/gh-upload-sbom@331f980a6eba119842052f447c54b09e4888b4c6 # v4.3.0
+        with:
+          serverhostname: ${{ secrets.DTRACK_URL }}
+          apikey: ${{ secrets.DTRACK_API_KEY }}
+          projectname: ${{ env.APP_NAME }}
+          projectversion: ${{ github.sha }}
+          bomfilename: sbom.cdx.json
+          autocreate: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sca-reports
+          path: |
+            sbom.cdx.json
+            trivy-fs.json
+
+  # 4. IaC: Bicep, Terraform and Kubernetes manifests
+  iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.3150.0
+        with:
+          directory: deploy/
+          framework: bicep,terraform,kubernetes,dockerfile
+          config_file: .checkov.yaml
+          output_format: cli,json
+          output_file_path: console,checkov.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: iac-reports
+          path: checkov.json
+
+  # 5. Build, scan, sign and attest the image (main branch only)
+  build:
+    if: github.event_name == 'push'
+    needs: [secrets, sast, sca, iac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write        # OIDC to Azure, no stored cloud secrets
+      attestations: write
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az acr login --name "${{ vars.ACR_NAME }}"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          provenance: mode=max
+          sbom: true
+      - name: Image vulnerability gate
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.push.outputs.digest }}
+          severity: ${{ env.FAIL_ON }}
+          ignore-unfixed: true
+          exit-code: "1"
+          format: json
+          output: trivy-image.json
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign image with a key held in Azure Key Vault
+        run: cosign sign --yes --key "${{ vars.COSIGN_KEY_URI }}" "${{ env.IMAGE }}@${{ steps.push.outputs.digest }}"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: image-reports
+          path: trivy-image.json
+
+  # 6. Deploy to staging and run DAST against the running API
+  dast:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
+      - name: Deploy to staging by digest
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RG }}" -n "${{ vars.AKS_STAGING }}" --overwrite-existing
+          kubectl -n cardhub set image deploy/cardhub-api api="${{ env.IMAGE }}@${{ needs.build.outputs.digest }}"
+          kubectl -n cardhub rollout status deploy/cardhub-api --timeout=300s
+      - name: OWASP ZAP API scan
+        uses: zaproxy/action-api-scan@5158fe4d9d8fcc75ea204db81317cce7f9e5453d # v0.10.0
+        with:
+          target: https://cardhub-staging.internal.cannet.example/openapi.json
+          format: openapi
+          fail_action: true
+          rules_file_name: .zap/rules.tsv
+          cmd_options: -J zap.json -x zap.xml -z "-config replacer.full_list(0).matchstr=Authorization -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).replacement=Bearer ${{ secrets.DAST_TEST_TOKEN }}"
+          allow_issue_writing: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dast-reports
+          path: zap.xml
+
+  # 7. Every finding goes to DefectDojo, pass or fail
+  publish-findings:
+    if: always() && github.event_name == 'push'
+    needs: [sca, iac, build, dast]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: reports
+      - name: Re-import scans into DefectDojo
+        env:
+          DOJO_URL: ${{ secrets.DOJO_URL }}
+          DOJO_API_KEY: ${{ secrets.DOJO_API_KEY }}
+        run: |
+          pip install requests
+          python scripts/defectdojo/import_scan.py --product "${{ env.PRODUCT }}" --engagement "CI ${{ github.ref_name }}" \
+            --build "${{ github.sha }}" \
+            --scan "Trivy Scan=reports/sca-reports/trivy-fs.json" \
+            --scan "Trivy Scan=reports/image-reports/trivy-image.json" \
+            --scan "Checkov Scan=reports/iac-reports/checkov.json" \
+            --scan "ZAP Scan=reports/dast-reports/zap.xml"
+
+  # 8. Production: protected environment with required reviewers (CAB for T0)
+  deploy-prod:
+    needs: [build, dast]
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
+      - name: Deploy signed digest (Kyverno verifies the signature at admission)
+        run: |
+          az aks get-credentials -g "${{ vars.AKS_RG }}" -n "${{ vars.AKS_PROD }}" --overwrite-existing
+          kubectl -n cardhub set image deploy/cardhub-api api="${{ env.IMAGE }}@${{ needs.build.outputs.digest }}"
+          kubectl -n cardhub rollout status deploy/cardhub-api --timeout=600s
