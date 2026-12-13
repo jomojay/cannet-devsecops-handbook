@@ -3,6 +3,7 @@
 # PostgreSQL Flexible Server over a private endpoint (see README.md). v5 needs PostgreSQL only:
 # no Kafka, no bundled image. Images are pinned by version; Renovate proposes upgrades.
 name: dtrack-lab
+# Ports: DT_API_PORT (default 8080) and DT_UI_PORT (default 8081). Use 8090 and 8091 next to DefectDojo, which takes 8080.
 services:
   apiserver:
     image: ghcr.io/dependencytrack/apiserver:5.2.1
