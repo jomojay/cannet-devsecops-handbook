@@ -1,0 +1,50 @@
+%% PP-01: CanNet Bank as built (Nigeria edition). Handed to you complete: do not redraw it, threat model it.
+%% Component IDs (C01..C19) and flow IDs (F01..F16) match as-built-facts.md.
+flowchart LR
+  subgraph Internet
+    cust["C01 Customers: mobile and web"]
+    partner[Fintech partners]
+    ai["Public AI provider API (outside Nigeria)"]
+  end
+  admins["C17 Admins: shared accounts cnb-admin1 to 6"]
+  pipe["C16 GitHub pipelines: client secret, Owner"]
+  subgraph Azure["Azure South Africa North: C12 one virtual network 10.20.0.0/16"]
+    waf["C02 Application Gateway WAF"]
+    ib["C03 Internet banking (App Service, default hostname on)"]
+    biz["C04 CanNet Business (Container Apps, default hostname)"]
+    cardhub["C05 CardHub API (AKS, public API server)"]
+    api["C06 Partner API (x-api-key)"]
+    assist["C07 CanNet Assist"]
+    atlas["C08 Atlas staff portal"]
+    sql[("C09 Databases: public access on, SQL logins")]
+    blob[("C10 Storage: public access on, shared key")]
+    kv["C11 Key Vaults per team: card keys as secrets"]
+    logs["C15 Log Analytics: 30 days, 40% of resources"]
+  end
+  subgraph Lagos["Lagos data centre"]
+    core["C14 Core banking and payment gateways"]
+  end
+  subgraph AWS["AWS eu-west-1"]
+    us["C18 CanNet Remit Europe: own IAM users, own CloudTrail"]
+  end
+  proc["C19 Card processor"]
+  cust -->|F01 HTTPS| waf --> ib
+  cust -->|F02 HTTPS to default hostname| ib
+  cust -->|F03 HTTPS to public IP| cardhub
+  cust -->|F04 HTTPS to default hostname| biz
+  partner -->|F05 static key| api
+  ib -->|F06 HTTP 80, key in settings| cardhub
+  ib -->|F07 SQL login| sql
+  biz -->|F07| sql
+  cardhub -->|F07| sql
+  api -->|F07| sql
+  cardhub -->|F08 team access| kv
+  cardhub -->|F08 key file| blob
+  atlas -->|F10| assist
+  assist -->|F09 prompts with customer documents| ai
+  Azure ---|F11 ExpressRoute 10.0.0.0/8 both ways| core
+  pipe -->|F12 client secret| Azure
+  admins -->|F13 password, MFA on 3 of 6| Azure
+  us ---|F14 site-to-site VPN, any port| Azure
+  cardhub -->|F16 static API key| proc
+  ib -.->|F15 where enabled| logs

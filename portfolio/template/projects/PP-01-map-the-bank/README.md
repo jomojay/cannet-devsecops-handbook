@@ -32,9 +32,9 @@ TODO: The commands someone else would run to repeat this.
 
 ## Deliverables checklist
 
-- [ ] `diagrams/as-built.png`: As-built architecture with numbered weaknesses
-- [ ] `diagrams/hardened.png`: Hardened architecture with the same numbers closed
+- [ ] `diagrams/as-built.png`: The handed as-built architecture with your trust boundaries marked
+- [ ] `diagrams/hardened.png`: Hardened architecture you designed, every control labelled with the threats it mitigates
 - [ ] `diagrams/source/*`: Editable diagram sources
-- [ ] `threat-model.md`: STRIDE threat model of one product
-- [ ] `security-requirements.md`: Five testable requirements
+- [ ] `threat-model.md`: STRIDE threat model of the as-built bank, with coverage against W1 to W12
+- [ ] `security-requirements.md`: At least five testable requirements
 - [ ] `README.md`: Project write-up

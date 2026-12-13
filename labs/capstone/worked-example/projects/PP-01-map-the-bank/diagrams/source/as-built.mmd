@@ -1,38 +1,50 @@
-%% PP-01 reference answer: CanNet as built, weaknesses W1 to W12
+%% PP-01 reference answer: the handed as-built diagram with trust boundaries B1 to B7 marked on the flows that cross them
+%% Component IDs (C01..C19) and flow IDs (F01..F16) match as-built-facts.md.
 flowchart LR
   subgraph Internet
-    cust[Customers: mobile and web]
+    cust["C01 Customers: mobile and web"]
     partner[Fintech partners]
+    ai["Public AI provider API (outside the EU)"]
   end
-  admins["Admins: shared accounts, standing rights (W1)"]
-  subgraph Azure["Azure West Europe: ONE flat virtual network (W3)"]
-    waf[WAF on internet banking only]
-    ib[Internet banking]
-    biz[CanNet Business]
-    cardhub[CardHub API]
-    api["Partner API, static API keys (W7)"]
-    assist["CanNet Assist (W11)"]
-    sql[("Databases: public access, SQL logins (W5)")]
-    keys["Card keys held by app teams (W6)"]
-    logs["Logs kept 30 days, no SIEM (W9)"]
+  admins["C17 Admins: shared accounts cnb-admin1 to 6"]
+  pipe["C16 GitHub pipelines: client secret, Owner"]
+  subgraph Azure["Azure West Europe: C12 one virtual network 10.20.0.0/16"]
+    waf["C02 Application Gateway WAF"]
+    ib["C03 Internet banking (App Service, default hostname on)"]
+    biz["C04 CanNet Business (Container Apps, default hostname)"]
+    cardhub["C05 CardHub API (AKS, public API server)"]
+    api["C06 Partner API (x-api-key)"]
+    assist["C07 CanNet Assist"]
+    atlas["C08 Atlas staff portal"]
+    sql[("C09 Databases: public access on, SQL logins")]
+    blob[("C10 Storage: public access on, shared key")]
+    kv["C11 Key Vaults per team: card keys as secrets"]
+    logs["C15 Log Analytics: 30 days, 40% of resources"]
   end
-  pipe["Pipelines: no branch policy, long-lived secrets (W10)"]
-  ai[Public AI API]
   subgraph Dublin["Dublin data centre"]
-    core[Core banking]
+    core["C14 Core banking and payment gateways"]
   end
-  subgraph AWS["AWS us-east-1: separate identities and logs (W12)"]
-    us[CanNet Payments Inc.]
+  subgraph AWS["AWS us-east-1"]
+    us["C18 CanNet Payments Inc.: own IAM users, own CloudTrail"]
   end
-  cust --> waf --> ib
-  cust -->|"default hostnames, no WAF (W2)"| cardhub
-  cust --> biz
-  partner --> api
-  ib -->|"plain HTTP, keys in settings (W4)"| cardhub
-  ib --> sql
-  cardhub --> sql
-  cardhub --> keys
-  assist -->|customer data| ai
-  Azure ---|"ExpressRoute any-to-any (W8)"| core
-  pipe --> Azure
-  admins --> Azure
+  proc["C19 Card processor"]
+  cust -->|F01 HTTPS, crosses B1| waf --> ib
+  cust -->|F02 HTTPS to default hostname, crosses B1| ib
+  cust -->|F03 HTTPS to public IP, crosses B1 and B3| cardhub
+  cust -->|F04 HTTPS to default hostname, crosses B1| biz
+  partner -->|F05 static key, crosses B1| api
+  ib -->|F06 HTTP 80, key in settings, crosses B3| cardhub
+  ib -->|F07 SQL login, crosses B2| sql
+  biz -->|F07| sql
+  cardhub -->|F07| sql
+  api -->|F07| sql
+  cardhub -->|F08 team access, crosses B2| kv
+  cardhub -->|F08 key file, crosses B2| blob
+  atlas -->|F10| assist
+  assist -->|F09 prompts with customer documents, crosses B6| ai
+  Azure ---|F11 ExpressRoute 10.0.0.0/8 both ways, crosses B4| core
+  pipe -->|F12 client secret, crosses B5| Azure
+  admins -->|F13 password, MFA on 3 of 6, crosses B5| Azure
+  us ---|F14 site-to-site VPN, any port, crosses B7| Azure
+  cardhub -->|F16 static API key, crosses B6| proc
+  ib -.->|F15 where enabled| logs

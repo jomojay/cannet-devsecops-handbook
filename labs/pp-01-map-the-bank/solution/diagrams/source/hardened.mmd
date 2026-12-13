@@ -1,39 +1,42 @@
-%% PP-01 reference answer: CanNet hardened, every control labelled with the weakness it closes
+%% PP-01 reference answer: CanNet hardened, every control labelled with the threats it mitigates
 flowchart LR
   subgraph Internet
     cust[Customers]
     partner[Fintech partners]
   end
-  admins["Named admins, PIM approval, phishing-resistant MFA (closes W1)"]
-  fd["Front Door Premium + WAF on every public app; origins private (closes W2)"]
-  apim["API Management: OAuth with mutual TLS per partner (closes W7)"]
-  subgraph Hub["Hub: Azure Firewall Premium inspects all traffic (closes W3)"]
+  admins["Named admins, PIM with approval, phishing-resistant MFA (mitigates T03, T04)"]
+  pipe["Rulesets, OIDC federation, signed images, admission control (mitigates T12)"]
+  fd["Front Door Premium + WAF, bot protection, rate limits; default hostnames off (mitigates T01, T17)"]
+  apim["API Management: OAuth with mutual TLS, one client per partner (mitigates T09)"]
+  subgraph Hub["Hub: Azure Firewall Premium, deny by default (mitigates T05, T10)"]
     fw[Firewall]
   end
-  subgraph Spokes["One spoke per product; mTLS and workload identity inside (closes W4)"]
+  subgraph Spokes["One spoke per product; mTLS and workload identity, no secrets in settings (mitigates T06, T07)"]
     ib[Internet banking]
     biz[CanNet Business]
-    assist["CanNet Assist on Azure OpenAI EU, private (closes W11)"]
+    assist["CanNet Assist on Azure OpenAI, approved region, private (mitigates T13, T18)"]
   end
-  subgraph PCI["PCI spoke: CardHub only"]
+  subgraph PCI["PCI spoke: CardHub only, private AKS cluster (mitigates T15)"]
     cardhub[CardHub API]
-    hsm["Managed HSM, dual control (closes W6)"]
+    hsm["Managed HSM, dual control, keys not exportable (mitigates T08)"]
   end
-  sql[("Databases: private endpoints, Entra auth only (closes W5)")]
-  sentinel["Sentinel for Azure AND AWS, 12 months (closes W9, W12)"]
-  pipe["Rulesets, OIDC, signed images, admission control (closes W10)"]
-  subgraph Dublin["Dublin data centre"]
-    core[Core banking]
-  end
+  sql[("Databases and storage: private endpoints, Entra auth only (mitigates T02)")]
+  sentinel["Sentinel for Azure AND AWS, 12 months; AWS sign-in federated to Entra (mitigates T11, T14)"]
+  proc["Card processor over mutual TLS, key in Key Vault (mitigates T16)"]
+  core["Core banking: only Project Bridge, listed APIs"]
+  aws["AWS subsidiary: VPN ends on the firewall, listed ports"]
   cust --> fd --> fw
   partner --> apim --> fw
   fw --> ib
   fw --> biz
   fw --> cardhub
   cardhub --> hsm
+  cardhub --> proc
   ib -.private endpoint.-> sql
   cardhub -.private endpoint.-> sql
-  fw -->|"only Project Bridge, listed APIs (closes W8)"| core
+  fw -->|Project Bridge only| core
+  aws --> fw
   pipe --> Spokes
   admins --> fw
   Spokes --> sentinel
+  PCI --> sentinel

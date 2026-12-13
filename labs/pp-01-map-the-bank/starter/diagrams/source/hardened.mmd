@@ -1,16 +1,20 @@
-%% PP-01 starter: CanNet hardened. Use the SAME numbers; label each control with the number it closes.
+%% PP-01 starter: CanNet hardened, designed by you from your threat model.
+%% Label every control with the threats it mitigates, for example "(mitigates T01)".
+%% The checker fails until every threat you decided to Mitigate with risk 6 or more appears here.
 flowchart LR
   subgraph Internet
     cust[Customers]
   end
-  fd["Front Door Premium + WAF (closes W2)"]
-  subgraph Hub["Hub: Azure Firewall Premium (closes W3, W8)"]
-    fw[Firewall]
+  fd["Front Door Premium + WAF; default hostnames off (mitigates T01)"]
+  subgraph Azure["Azure"]
+    ib[Internet banking]
+    biz[CanNet Business]
+    sql[("Databases: private endpoints, Entra auth only (mitigates T02)")]
   end
-  subgraph SpokeCards["PCI spoke: CardHub only"]
-    cardhub[CardHub API]
-  end
-  cust --> fd --> cardhub
-  cardhub -.private endpoint.-> sql[(Azure SQL: private only, Entra auth; closes W5)]
-  %% TODO: add the other spokes, Managed HSM, APIM with mTLS partners, Sentinel for both clouds,
-  %% the signed-image pipeline and PIM. Every W1 to W12 must appear exactly once as "closes Wn".
+  cust --> fd
+  fd -->|Private Link origin| ib
+  fd -->|Private Link origin| biz
+  ib -.private endpoint.-> sql
+  biz -.private endpoint.-> sql
+  %% TODO: add a control for every other threat you decided to mitigate, and redraw the arrows:
+  %% who may talk to whom in the hardened bank, and through what.
