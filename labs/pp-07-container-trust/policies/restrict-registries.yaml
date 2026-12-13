@@ -1,0 +1,26 @@
+# PP-07 lab policies: CanNet's baseline (policy/kyverno/cannet-baseline.yaml) adapted to your GitHub registry.
+# Replace YOUR-HANDLE with your GitHub user name in lower case. Requires Kyverno 1.13 or later.
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: cnb-restrict-registries
+  annotations:
+    policies.kyverno.io/description: Images may come only from your lab registry (CanNet uses its ACR).
+spec:
+  background: true
+  rules:
+    - name: only-lab-registry
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      validate:
+        failureAction: Enforce
+        message: "Images must come from ghcr.io/YOUR-HANDLE"
+        pattern:
+          spec:
+            =(initContainers):
+              - image: "ghcr.io/YOUR-HANDLE/*"
+            containers:
+              - image: "ghcr.io/YOUR-HANDLE/*"

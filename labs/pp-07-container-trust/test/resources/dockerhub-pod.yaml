@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Pod
+metadata: { name: cardhub-dockerhub, namespace: cardhub }
+spec:
+  containers:
+    - name: api
+      image: docker.io/library/python:latest
+      securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+      resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { memory: 256Mi } }

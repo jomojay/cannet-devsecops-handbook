@@ -1,0 +1,58 @@
+# PP-07 lab policies: CanNet's baseline (policy/kyverno/cannet-baseline.yaml) adapted to your GitHub registry.
+# Replace YOUR-HANDLE with your GitHub user name in lower case. Requires Kyverno 1.13 or later.
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: cnb-pod-hardening
+  annotations:
+    policies.kyverno.io/description: Pods run as non-root, without privilege escalation, with a read-only root filesystem and resource limits.
+spec:
+  background: true
+  rules:
+    - name: non-root-no-escalation
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      validate:
+        failureAction: Enforce
+        message: "Containers must run as non-root, drop all capabilities and disallow privilege escalation"
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: true
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  =(privileged): false
+                  capabilities:
+                    drop: ["ALL"]
+    - name: require-limits
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      validate:
+        failureAction: Enforce
+        message: "CPU and memory requests and a memory limit are required"
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    cpu: "?*"
+                    memory: "?*"
+                  limits:
+                    memory: "?*"
+    - name: no-default-service-account-token
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      validate:
+        failureAction: Audit
+        message: "Do not automount a service account token unless the pod calls the Kubernetes API"
+        pattern:
+          spec:
+            =(automountServiceAccountToken): false

@@ -1,0 +1,30 @@
+# PP-07: only images signed by YOUR pipeline, on main, may run. Keyless (Sigstore): no key to store or leak.
+# The signature is valid only if the signing certificate says it was issued by GitHub's OIDC provider to the
+# workflow file in your repository running on main. Replace YOUR-HANDLE (lower case) in all three places.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: cnb-verify-image-signature
+  annotations:
+    policies.kyverno.io/description: Images must be signed by the cardhub-api build workflow on main.
+spec:
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: verify-keyless-signature
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      verifyImages:
+        - imageReferences:
+            - "ghcr.io/YOUR-HANDLE/*"
+          failureAction: Enforce
+          mutateDigest: true
+          verifyDigest: true
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subject: "https://github.com/YOUR-HANDLE/cardhub-api/.github/workflows/build-sign.yml@refs/heads/main"
+                    rekor:
+                      url: https://rekor.sigstore.dev

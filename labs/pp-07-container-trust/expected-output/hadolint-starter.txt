@@ -1,0 +1,6 @@
+starter/Dockerfile:2 DL3007 warning: Using latest is prone to errors if the image will ever update. Pin the version explicitly to a release tag
+starter/Dockerfile:3 DL3008 warning: Pin versions in apt get install. Instead of `apt-get install <package>` use `apt-get install <package>=<version>`
+starter/Dockerfile:3 DL3015 info: Avoid additional packages by specifying `--no-install-recommends`
+starter/Dockerfile:3 DL3009 info: Delete the apt lists (/var/lib/apt/lists) after installing something
+starter/Dockerfile:6 DL3042 warning: Avoid use of cache directory with pip. Use `pip install --no-cache-dir <package>`
+starter/Dockerfile:9 DL3025 warning: Use arguments JSON notation for CMD and ENTRYPOINT arguments
