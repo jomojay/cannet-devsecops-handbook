@@ -1,0 +1,9 @@
+#!/bin/bash
+# mock gh for the test
+case "$1 $2" in
+  "pr create") echo "https://github.com/lab/cardhub-api/pull/7";;
+  "pr merge") echo "X Pull request lab/cardhub-api#7 is not mergeable: the base branch policy prohibits the merge." >&2; exit 1;;
+  "pr close") exit 0;;
+  "api repos/lab/cardhub-api/rulesets") echo "";;
+  *) exit 0;;
+esac

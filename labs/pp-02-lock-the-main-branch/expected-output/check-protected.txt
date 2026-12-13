@@ -1,0 +1,10 @@
+PASS  deletion                                 from Repository:4211
+PASS  non_fast_forward                         from Repository:4211
+PASS  pull_request                             from Repository:4211
+PASS  required_status_checks                   from Repository:4211
+PASS  min_approvals                            1 required (baseline 1)
+PASS  check: secrets (gitleaks)                required
+PASS  check: sast (SonarQube Cloud) and tests  required
+PASS  check: sca (Trivy) and SBOM (Syft)       required
+PASS  check: iac (Checkov)                     required
+RESULT: 9/9 controls in effect; evidence written to /tmp/ev1.csv

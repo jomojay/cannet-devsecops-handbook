@@ -1,0 +1,10 @@
+FAIL  deletion                                 rule not in effect
+FAIL  non_fast_forward                         rule not in effect
+FAIL  pull_request                             rule not in effect
+FAIL  required_status_checks                   rule not in effect
+FAIL  min_approvals                            0 required (baseline 1)
+FAIL  check: secrets (gitleaks)                not required
+FAIL  check: sast (SonarQube Cloud) and tests  not required
+FAIL  check: sca (Trivy) and SBOM (Syft)       not required
+FAIL  check: iac (Checkov)                     not required
+RESULT: 0/9 controls in effect; evidence written to /tmp/ev2.csv

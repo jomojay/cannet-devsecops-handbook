@@ -1,0 +1,9 @@
+1-direct-push                BLOCKED
+2-force-push                 BLOCKED
+3-delete-main                BLOCKED
+4-move-release-tag           BLOCKED
+5-delete-release-tag         BLOCKED
+6-merge-before-checks        BLOCKED
+
+Results written to ../pp02-evidence/bypass-results.csv
+RESULT: every bypass was blocked
