@@ -1,0 +1,12 @@
+Aware: 2026-03-14 02:10Z   Classified major: 2026-03-14 03:00Z
+
+Deadline                                  Owner                 Due (UTC)           From
+--------------------------------------------------------------------------------------------------------
+DORA initial notification                 CISO                  2026-03-14T07:00Z   classified  <= first
+DORA (hard limit from aware)              CISO                  2026-03-15T02:10Z   aware
+CBN (Nigeria market)                      Regional compliance   2026-03-15T02:10Z   aware
+GDPR / UK ICO                             DPO                   2026-03-17T02:10Z   aware
+NYDFS Part 500 (CanNet Payments Inc.)     US CISO               2026-03-17T02:10Z   aware
+DORA intermediate report                  CISO                  2026-03-17T03:00Z   classified
+
+First deadline: DORA initial notification at 2026-03-14T07:00Z (CISO).
