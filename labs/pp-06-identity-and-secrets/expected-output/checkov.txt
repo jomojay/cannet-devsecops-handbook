@@ -1,0 +1,90 @@
+
+
+       _               _
+   ___| |__   ___  ___| | _______   __
+  / __| '_ \ / _ \/ __| |/ / _ \ \ / /
+ | (__| | | |  __/ (__|   < (_) \ V /
+  \___|_| |_|\___|\___|_|\_\___/ \_/
+
+By Prisma Cloud | version: 3.4.14 
+Update available 3.4.14 -> 3.4.15
+Run pip3 install -U checkov to update 
+
+
+arm scan results:
+
+Passed checks: 18, Failed checks: 6, Skipped checks: 0
+
+Check: CKV_AZURE_110: "Ensure that key vault enables purge protection"
+	PASSED for resource: Microsoft.KeyVault/vaults.[format('{0}-kv-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:38-59
+Check: CKV_AZURE_111: "Ensure that key vault enables soft delete"
+	PASSED for resource: Microsoft.KeyVault/vaults.[format('{0}-kv-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:38-59
+Check: CKV_AZURE_42: "Ensure the key vault is recoverable"
+	PASSED for resource: Microsoft.KeyVault/vaults.[format('{0}-kv-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:38-59
+Check: CKV_AZURE_67: "Ensure that 'HTTP Version' is the latest, if used to run the Function app"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_155: "Ensure debugging is disabled for the App service slot"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_15: "Ensure web app is using the latest version of TLS encryption"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_70: "Ensure that Function apps is only accessible over HTTPS"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_78: "Ensure FTP deployments are disabled"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_14: "Ensure web app redirects all HTTP traffic to HTTPS in Azure App Service"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_18: "Ensure that 'HTTP Version' is the latest if used to run the web app"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_16: "Ensure that Register with Azure Active Directory is enabled on App Service"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_153: "Ensure web app redirects all HTTP traffic to HTTPS in Azure App Service Slot"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_72: "Ensure that remote debugging is not enabled for app services"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_71: "Ensure that Managed identity provider is enabled for web apps"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_57: "Ensure that CORS disallows every resource to access app services"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_145: "Ensure Function app is using the latest version of TLS encryption"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_62: "Ensure function apps are not accessible from all regions"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_213: "Ensure that App Service configures health check"
+	PASSED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_109: "Ensure that key vault allows firewall rules settings"
+	FAILED for resource: Microsoft.KeyVault/vaults.[format('{0}-kv-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:38-59
+Check: CKV_AZURE_189: "Ensure that Azure Key Vault disables public network access"
+	FAILED for resource: Microsoft.KeyVault/vaults.[format('{0}-kv-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:38-59
+Check: CKV_AZURE_225: "Ensure the App Service Plan is zone redundant"
+	FAILED for resource: Microsoft.Web/serverfarms.[format('{0}-plan', parameters('prefix'))]
+	File: /kv-app.json:60-72
+Check: CKV_AZURE_222: "Ensure that Azure Web App public network access is disabled"
+	FAILED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_17: "Ensure the web app has 'Client Certificates (Incoming client certificates)' set"
+	FAILED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+Check: CKV_AZURE_212: "Ensure App Service has a minimum number of instances for failover"
+	FAILED for resource: Microsoft.Web/sites.[format('{0}-app-{1}', parameters('prefix'), take([uniqueString(resourceGroup().id)], 6))]
+	File: /kv-app.json:73-111
+

@@ -1,0 +1,15 @@
+DRY RUN  az ad app create --display-name gh-oidc-you-cardhub-api-production --query appId -o tsv
+DRY RUN  az ad sp create --id \<appId\>
+DRY RUN  az ad app federated-credential create --id <appId> --parameters
+{
+  "name": "github-production",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:you/cardhub-api:environment:production",
+  "audiences": [
+    "api://AzureADTokenExchange"
+  ],
+  "description": "GitHub Actions OIDC, one repository, one environment"
+}
+DRY RUN  az role assignment create --assignee \<appId\> --role Contributor --scope /subscriptions/\<sub\>/resourceGroups/rg-cnb-lab-pp06
+DRY RUN  az role assignment create --assignee \<appId\> --role Role\ Based\ Access\ Control\ Administrator --scope /subscriptions/\<sub\>/resourceGroups/rg-cnb-lab-pp06 --condition \<only\ Key\ Vault\ Secrets\ User\ or\ Officer\> --condition-version 2.0
+Then store AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID as repository VARIABLES. No secret is created.
