@@ -1,4 +1,4 @@
-Aware: 2026-03-14 02:10Z   Classified major: 2026-03-14 03:00Z
+Profile: global   Aware: 2026-03-14 02:10Z   Classified major: 2026-03-14 03:00Z
 
 Deadline                                  Owner                 Due (UTC)           From
 --------------------------------------------------------------------------------------------------------

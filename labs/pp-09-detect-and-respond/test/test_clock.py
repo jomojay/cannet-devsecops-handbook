@@ -29,3 +29,10 @@ def test_rows_sorted_earliest_first():
 
 def test_dora_initial_is_the_first_deadline():
     assert rows()[0]["deadline"] == "DORA initial notification"
+
+
+def test_nigeria_profile_cbn_first():
+    out = json.loads(subprocess.check_output([sys.executable, "tools/regulator_clock.py", "--aware",
+                                              "2026-03-14T02:10Z", "--profile", "nigeria", "--json"]))
+    assert out[0]["deadline"].startswith("CBN") and out[0]["due_utc"] == "2026-03-15T02:10Z"
+    assert any(r["deadline"].startswith("NDPC") and r["due_utc"] == "2026-03-17T02:10Z" for r in out)

@@ -1,0 +1,10 @@
+Profile: nigeria   Aware: 2026-03-14 02:10Z
+
+Deadline                                  Owner                 Due (UTC)           From
+--------------------------------------------------------------------------------------------------------
+CBN (cyber incident report)               CISO                  2026-03-15T02:10Z   aware  <= first
+Card schemes and processor                Head of Cards         2026-03-15T02:10Z   aware
+NDPC (NDPA personal data breach)          DPO                   2026-03-17T02:10Z   aware
+GDPR (CanNet Remit Europe, EU customers)  EU DPO                2026-03-17T02:10Z   aware
+
+First deadline: CBN (cyber incident report) at 2026-03-15T02:10Z (CISO).
