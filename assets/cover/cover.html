@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  :root {
+    --ink: #0B1520;
+    --ink-2: #101D2A;
+    --brass: #C7A56B;
+    --paper: #F3EFE6;
+    --mist: #93A0AD;
+    --mist-2: #B9C2CB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 794px; height: 1123px; }
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11", "kern";
+    position: relative;
+    overflow: hidden;
+  }
+  .field { position: absolute; inset: 0; }
+  .veil {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(11,21,32,0) 38%, rgba(11,21,32,0.82) 62%, rgba(11,21,32,0.97) 80%),
+      radial-gradient(120% 80% at 75% 30%, rgba(16,29,42,0) 0%, rgba(11,21,32,0.35) 100%);
+  }
+  .page { position: absolute; inset: 0; padding: 56px 60px; display: flex; flex-direction: column; }
+
+  header { display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .mark { width: 20px; height: 20px; border: 1.2px solid var(--brass); border-radius: 4px; position: relative; }
+  .mark::after { content: ""; position: absolute; width: 8px; height: 8px; background: var(--brass); border-radius: 1.5px; left: 5px; top: 5px; }
+  .wordmark { font-family: "Inter Display", "Inter", sans-serif; font-weight: 500; font-size: 15.5px; letter-spacing: -0.01em; }
+  .division { font-size: 8.5px; font-weight: 500; letter-spacing: 0.2em; color: var(--mist); text-transform: uppercase; }
+
+  .title-block { margin-top: auto; margin-bottom: 64px; }
+  .overline { font-size: 9px; font-weight: 600; letter-spacing: 0.24em; color: var(--brass); text-transform: uppercase; display: flex; align-items: center; gap: 14px; }
+  .overline .rule { width: 36px; height: 1px; background: var(--brass); opacity: 0.8; }
+  h1 {
+    font-family: "Instrument Serif", serif; font-weight: 400;
+    font-size: 84px; line-height: 0.96; letter-spacing: -0.012em;
+    margin-top: 26px; color: var(--paper);
+  }
+  h1 em { font-style: italic; color: var(--brass); }
+  .lede { margin-top: 30px; max-width: 430px; font-size: 14px; line-height: 1.6; font-weight: 300; color: var(--mist-2); }
+
+  footer { border-top: 1px solid rgba(243,239,230,0.14); padding-top: 22px; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .meta .k { font-size: 8px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mist); }
+  .meta .v { margin-top: 7px; font-size: 12px; font-weight: 500; color: var(--paper); letter-spacing: -0.005em; }
+  .fine { margin-top: 26px; max-width: 590px; font-size: 8.5px; line-height: 1.6; color: #6F7C89; letter-spacing: 0.01em; }
+</style>
+</head>
+<body>
+  <svg class="field" viewBox="0 0 794 1123" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g id="rings" fill="none" stroke="#C7A56B"></g>
+    <rect id="core" fill="#C7A56B"></rect>
+  </svg>
+  <div class="veil"></div>
+
+  <div class="page">
+    <header>
+      <div class="brand"><div class="mark"></div><div class="wordmark">CanNet Bank</div></div>
+      <div class="division">Information Security Division</div>
+    </header>
+
+    <section class="title-block">
+      <div class="overline"><span class="rule"></span>Engineering Handbook, Volume One</div>
+      <h1>DevSecOps,<br>SSDLC &amp; AppSec<br><em>Handbook</em></h1>
+      <p class="lede">How CanNet Bank builds, ships, tests and runs secure software, from the first requirement to the last retest.</p>
+    </section>
+
+    <footer>
+      <div class="meta">
+        <div><div class="k">Edition</div><div class="v">1.0, December 2026</div></div>
+        <div><div class="k">Audience</div><div class="v">Mandatory for new intake</div></div>
+        <div><div class="k">Classification</div><div class="v">Internal training edition</div></div>
+      </div>
+      <p class="fine">Aligned with the CBN Risk-Based Cybersecurity Framework 2024, NDPA&nbsp;2023, PCI&nbsp;DSS&nbsp;v4.0.1, ISO/IEC 27001:2022, CIS&nbsp;Controls&nbsp;v8.1, NIST&nbsp;CSF&nbsp;2.0 and the EU&nbsp;AI&nbsp;Act. CanNet Bank is a fictional organisation; all names and scenarios are invented for training.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Defence in depth: concentric vault-like layers around a small solid core.
+    const g = document.getElementById('rings');
+    const cx = 548, cy = 360, n = 46;
+    for (let i = 0; i < n; i++) {
+      const s = 34 + i * 23 + Math.pow(i, 1.55) * 1.4;      // ring size grows slightly faster outward
+      const r = Math.min(s * 0.16, 64);
+      const op = 0.62 * Math.pow(1 - i / n, 1.7) + 0.035;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', cx - s / 2); rect.setAttribute('y', cy - s / 2);
+      rect.setAttribute('width', s); rect.setAttribute('height', s);
+      rect.setAttribute('rx', r);
+      rect.setAttribute('stroke-opacity', op.toFixed(3));
+      rect.setAttribute('stroke-width', i % 6 === 0 ? 0.9 : 0.5);
+      g.appendChild(rect);
+    }
+    const core = document.getElementById('core');
+    core.setAttribute('x', cx - 7); core.setAttribute('y', cy - 7);
+    core.setAttribute('width', 14); core.setAttribute('height', 14); core.setAttribute('rx', 2.5);
+  </script>
+</body>
+</html>
