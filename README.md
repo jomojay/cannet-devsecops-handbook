@@ -48,6 +48,7 @@ and setting the region defaults the profile lists (`allowedLocations` in the Azu
 | `pentest/` | Rules of engagement, scope sheet, report template, checklists for web, API, mobile, SaaS, cloud-native and integration testing | 13 |
 | `templates/` | Security requirements, DPIA screening, release gate, risk exception | 03, 04, 12 |
 | `compliance/` | Unified control map (20 controls mapped to NIST CSF, ISO 27001, CIS, PCI DSS, SOC 2, DORA, GDPR, CBN, NDPA), regional profiles and a profile checker | 02 |
+| `tools/publish/` | `fullbleed_cover.py`: turns the doc's Word export into a print-ready edition with a borderless A4 cover | Front matter |
 | `assets/cover/` | Typeset A4 covers (HTML source, render script, PDF, PNG) for each edition | Front matter |
 | `governance/` | Organisation rulesets, CODEOWNERS, required security workflow, Azure DevOps branch policies and bypass denial, drift check | 07.1 |
 | `platform/` | SonarQube Cloud, Dependency-Track and DefectDojo configuration as code, plus the ingestion scripts | 07.2, 08.1, 12.1 |
