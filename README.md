@@ -65,7 +65,7 @@ Readers build ten projects in their own public repository and track progress to 
 git clone https://github.com/jomojay/cannet-devsecops-handbook && cd cannet-devsecops-handbook
 (cd secure-coding/python && pip install pytest && pytest -q)
 (cd secure-coding/javascript && node --test)
-bicep build iac/bicep/main.bicep --stdout > /tmp/main.json && checkov -f /tmp/main.json --framework arm
+bicep build iac/bicep/main.bicep --stdout > /tmp/main.json && checkov -f /tmp/main.json --config-file iac/bicep/.checkov.yaml
 checkov -d iac/terraform-aws -d k8s
 ```
 

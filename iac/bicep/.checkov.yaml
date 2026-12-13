@@ -1,0 +1,18 @@
+# Checkov exceptions for the CanNet Bicep landing zone (handbook chapter 10, project PP-05).
+# Bicep cannot carry inline Checkov comments into the compiled ARM JSON, so documented exceptions live here.
+# Each one was reviewed on 13 December 2026: the control IS in place, Checkov looks for it somewhere else.
+# Run: bicep build iac/bicep/main.bicep --outfile main.json && checkov -f main.json --framework arm --config-file iac/bicep/.checkov.yaml
+framework: arm
+skip-check:
+  # Threat intelligence is set to Deny on the firewall POLICY (modules/hub.bicep: threatIntelMode 'Deny');
+  # the check only reads the property on the firewall resource, which is ignored when a policy is attached.
+  - CKV_AZURE_216
+  # The Kubernetes dashboard add-on no longer exists in AKS (removed from supported versions); nothing to disable.
+  - CKV_AZURE_8
+  # Secret rotation IS enabled (modules/aks.bicep: azureKeyvaultSecretsProvider enableSecretRotation 'true');
+  # the check does not recognise the add-on key as written in the current API version.
+  - CKV_AZURE_172
+  # The cluster is private (enablePrivateCluster: true, no public FQDN); authorised IP ranges apply only to public API servers.
+  - CKV_AZURE_6
+  # The WAF uses Microsoft_DefaultRuleSet 2.1, which includes the Log4j (CVE-2021-44228) rules; the check only recognises OWASP CRS.
+  - CKV_AZURE_135
