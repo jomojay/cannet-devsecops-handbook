@@ -5,7 +5,7 @@ Asks GitHub GET /repos/{repo}/rules/branches/{branch}, compares the answer with 
 and writes a CSV you can hand to an auditor. Exit code 1 when anything required is missing.
 
 Usage: GH_TOKEN=$(gh auth token) python tools/check_repo_rules.py --repo you/cardhub-api \
-           [--branch main] [--min-approvals 1] [--csv evidence/branch-protection-evidence.csv]
+           [--branch main] [--min-approvals 1] [--checks 'a,b'] [--csv evidence/branch-protection-evidence.csv]
 """
 import argparse, csv, datetime, json, os, sys, urllib.request
 
@@ -29,6 +29,8 @@ def main():
     a.add_argument("--branch", default="main")
     a.add_argument("--min-approvals", type=int, default=1)
     a.add_argument("--csv", default="evidence/branch-protection-evidence.csv")
+    a.add_argument("--checks", default=",".join(REQUIRED_CHECKS),
+                   help="comma-separated check names that must be required (default: the four PP-03 gates)")
     o = a.parse_args()
 
     rules = get(f"/repos/{o.repo}/rules/branches/{o.branch}")
@@ -51,7 +53,7 @@ def main():
     add("min_approvals", approvals >= o.min_approvals, f"{approvals} required (baseline {o.min_approvals})")
     have = {c["context"] for r in by_type.get("required_status_checks", [])
             for c in r.get("parameters", {}).get("required_status_checks", [])}
-    for c in REQUIRED_CHECKS:
+    for c in [x.strip() for x in o.checks.split(",") if x.strip()]:
         add(f"check: {c}", c in have, "required" if c in have else "not required")
 
     os.makedirs(os.path.dirname(o.csv) or ".", exist_ok=True)
