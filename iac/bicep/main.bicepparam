@@ -1,6 +1,6 @@
 using 'main.bicep'
 
-param prefix = 'cnb-lab-san'
+param prefix = 'cnb-lab-weu'
 
 // Replace with the object ID of your lab's AKS admin group (eligible through PIM)
 param aksAdminGroupObjectIds = [

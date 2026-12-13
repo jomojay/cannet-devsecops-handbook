@@ -3,7 +3,7 @@
 // endpoint, private AKS, and a WAF policy for the partner API gateway.
 //
 // Deploy into a sandbox subscription only:
-//   az group create -n rg-cnb-lab -l southafricanorth
+//   az group create -n rg-cnb-lab -l westeurope   (Nigeria profile: southafricanorth)
 //   az deployment group create -g rg-cnb-lab -f main.bicep -p main.bicepparam
 //
 // In production these resources live in separate subscriptions under the management groups
@@ -12,7 +12,7 @@
 targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location
-param prefix string = 'cnb-lab-san'
+param prefix string = 'cnb-lab-weu'
 
 @description('Entra ID group object IDs that may administer AKS (activated through PIM)')
 param aksAdminGroupObjectIds array

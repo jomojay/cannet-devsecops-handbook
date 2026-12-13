@@ -1,0 +1,21 @@
+# Regional profile: EU and EEA (CanNet Bank HQ, Dublin). Default profile for the Global Edition.
+profile: eu
+entity: CanNet Bank (EU credit institution)
+azure:
+  allowed_locations: [westeurope, northeurope, global]
+  primary: westeurope
+  dr: northeurope
+aws:
+  allowed_regions: [eu-west-1, eu-central-1]
+frameworks: [nist_csf_2, iso_27001_2022, cis_v8_1, pci_dss_4_0_1, soc2, dora, gdpr]
+regulators:
+  - {name: Central Bank of Ireland, role: DORA competent authority}
+  - {name: Data Protection Commission (Ireland), role: GDPR lead supervisory authority}
+incident_clocks:
+  - {law: DORA, event: major ICT-related incident, report: initial, deadline: "4h from classification, max 24h from awareness"}
+  - {law: DORA, event: major ICT-related incident, report: intermediate, deadline: 72h from initial notification}
+  - {law: DORA, event: major ICT-related incident, report: final, deadline: 1 month from intermediate report}
+  - {law: GDPR Art. 33, event: personal data breach, report: supervisory authority, deadline: 72h from awareness}
+  - {law: GDPR Art. 34, event: high-risk personal data breach, report: data subjects, deadline: without undue delay}
+data_residency: Personal and card data stay in EU regions unless an Art. 46 transfer mechanism is recorded.
+ai: {law: EU AI Act, credit_scoring: high-risk (Annex III), high_risk_obligations_from: 2027-12-02}

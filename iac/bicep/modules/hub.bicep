@@ -4,7 +4,7 @@
 @description('Azure region')
 param location string
 
-@description('Name prefix, e.g. cnb-prod-san')
+@description('Name prefix, e.g. cnb-prod-weu')
 param prefix string
 
 @description('Hub address space')

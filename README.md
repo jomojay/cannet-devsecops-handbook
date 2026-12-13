@@ -3,14 +3,34 @@
 Working files for the **CanNet Bank DevSecOps, SSDLC and AppSec Handbook**, a beginner-friendly,
 applied guide to securing software and its cloud deployment in a regulated bank.
 
-CanNet Bank is a **fictional** Nigerian commercial bank (retail digital banking, Verve and Mastercard
-debit cards, USD cards, open banking APIs, SME SaaS, and an EU diaspora subsidiary). Every name,
-address, IP range, finding and figure here is invented for training. The scenarios are modelled on
-real engagements in regulated banking, with all identifying details removed.
+CanNet Bank is a **fictional** bank: an EU-licensed credit institution headquartered in Dublin, with a
+London branch, a US payments subsidiary (CanNet Payments Inc.) and an engineering hub in Lagos. Every
+name, address, IP range, finding and figure here is invented for training. The scenarios are modelled
+on real engagements in regulated banking, with all identifying details removed.
 
-Regulatory context covered: CBN Risk-Based Cybersecurity Framework (2024), Nigeria Data Protection
-Act 2023 and GAID 2025, PCI DSS v4.0.1, ISO/IEC 27001:2022, CIS Controls v8.1, NIST CSF 2.0 and the
-EU AI Act. Cloud: Azure first, with AWS equivalents.
+Global baseline: NIST CSF 2.0, ISO/IEC 27001:2022, CIS Controls v8.1, PCI DSS v4.0.1, SOC 2, EU DORA,
+GDPR, the EU AI Act, NIST AI RMF and ISO/IEC 42001. Regional profiles: EU, UK, US (NYDFS Part 500)
+and Nigeria (CBN and NDPA). Cloud: Azure first, with AWS equivalents.
+
+## Editions
+
+One repository serves every edition of the handbook. The engineering controls are the same
+everywhere; only the regulatory mapping and a few defaults change, and those live in `compliance/`.
+
+| Edition | Handbook | Repository state | Default profile |
+| --- | --- | --- | --- |
+| Global Edition 1.0 (December 2026) | Global Edition doc | `main` | `compliance/profiles/eu.yaml` |
+| Nigeria Edition 1.0 (December 2026) | Nigeria Edition doc | branch `edition/nigeria-v1.0` (frozen) | `compliance/profiles/nigeria.yaml` |
+
+Switching region means choosing a profile, not a branch:
+
+```bash
+python compliance/tools/check_profile.py us          # which frameworks and clocks apply
+python compliance/tools/check_profile.py eu --csv > control-map-eu.csv   # evidence matrix for auditors
+```
+
+and setting the region defaults the profile lists (`allowedLocations` in the Azure Policy assignment,
+`location` and `prefix` in `iac/bicep/main.bicepparam`, `region` in `iac/terraform-aws`).
 
 ## What is here
 
@@ -27,6 +47,8 @@ EU AI Act. Cloud: Azure first, with AWS equivalents.
 | `threat-models/` | STRIDE template, CardHub and credit model worked examples | 04, 15 |
 | `pentest/` | Rules of engagement, scope sheet, report template, checklists for web, API, mobile, SaaS, cloud-native and integration testing | 13 |
 | `templates/` | Security requirements, DPIA screening, release gate, risk exception | 03, 04, 12 |
+| `compliance/` | Unified control map (20 controls mapped to NIST CSF, ISO 27001, CIS, PCI DSS, SOC 2, DORA, GDPR, CBN, NDPA), regional profiles and a profile checker | 02 |
+| `assets/cover/` | Typeset A4 covers (HTML source, render script, PDF, PNG) for each edition | Front matter |
 | `labs/` | Ten hands-on labs for the 90-day onboarding path | 17 |
 
 ## Quick start
@@ -47,5 +69,6 @@ to test.
 
 ## Contributing
 
-Corrections and improvements are welcome through pull requests. Keep examples fictional, keep
+New regions are added as a profile in `compliance/profiles/` plus a column in
+`compliance/control-map.yaml`; never as a fork or long-lived branch. Corrections and improvements are welcome through pull requests. Keep examples fictional, keep
 regulatory statements sourced, and pin any new GitHub Action to a full commit SHA.

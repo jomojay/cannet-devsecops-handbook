@@ -1,0 +1,269 @@
+# CanNet unified control map. Mirrors handbook chapter 02 (both editions).
+# One engineering control, many framework references. Profiles choose which columns apply.
+schema: cannet-control-map/v1
+reviewed: '2026-12-13'
+frameworks:
+  nist_csf_2: NIST Cybersecurity Framework 2.0
+  iso_27001_2022: ISO/IEC 27001:2022 Annex A
+  cis_v8_1: CIS Critical Security Controls v8.1
+  pci_dss_4_0_1: PCI DSS v4.0.1
+  soc2: AICPA SOC 2 Trust Services Criteria
+  dora: EU DORA, Regulation (EU) 2022/2554
+  gdpr: EU GDPR, Regulation (EU) 2016/679
+  cbn_2024: CBN Risk-Based Cybersecurity Framework 2024 (Nigeria profile)
+  ndpa_gaid: Nigeria Data Protection Act 2023 and GAID 2025 (Nigeria profile)
+controls:
+- id: CNB-01
+  name: Risk-tiered SSDLC with security gates
+  chapter: '03'
+  evidence: Gate records in the release ticket
+  mappings:
+    nist_csf_2: PR.PS-06
+    iso_27001_2022: '8.25'
+    cis_v8_1: '16.1'
+    pci_dss_4_0_1: 6.2.1
+    soc2: CC8.1
+    dora: Art. 9
+    gdpr: Art. 25
+    cbn_2024: Secure SDLC
+    ndpa_gaid: Privacy by design
+- id: CNB-02
+  name: Security requirements and threat model per feature
+  chapter: '04'
+  evidence: Threat model file in the repo
+  mappings:
+    nist_csf_2: ID.RA
+    iso_27001_2022: 8.26, 8.27
+    cis_v8_1: 16.10, 16.14
+    pci_dss_4_0_1: 6.2.1
+    soc2: CC3.2
+    dora: Art. 8
+    gdpr: Art. 25, 35
+    cbn_2024: Secure SDLC
+    ndpa_gaid: DPIA
+- id: CNB-03
+  name: Secure coding standard and developer training
+  chapter: '06'
+  evidence: Training completion report
+  mappings:
+    nist_csf_2: PR.AT
+    iso_27001_2022: '8.28'
+    cis_v8_1: '16.9'
+    pci_dss_4_0_1: 6.2.2
+    soc2: CC1.4
+    dora: Art. 13
+    gdpr: Art. 32
+    cbn_2024: Secure coding
+    ndpa_gaid: Security of processing
+- id: CNB-04
+  name: Peer code review with security checklist
+  chapter: '06'
+  evidence: Pull request approvals
+  mappings:
+    nist_csf_2: PR.PS-06
+    iso_27001_2022: '8.28'
+    cis_v8_1: '16.12'
+    pci_dss_4_0_1: 6.2.3
+    soc2: CC8.1
+    dora: Art. 9
+    cbn_2024: Secure SDLC
+- id: CNB-05
+  name: SAST (SonarCloud) on every pull request
+  chapter: '07'
+  evidence: Quality gate history
+  mappings:
+    nist_csf_2: PR.PS-06
+    iso_27001_2022: '8.29'
+    cis_v8_1: '16.12'
+    pci_dss_4_0_1: 6.2.3, 6.2.4
+    soc2: CC7.1
+    dora: Art. 25
+    cbn_2024: Regular testing
+- id: CNB-06
+  name: SCA, SBOM and component inventory (DependencyTrack)
+  chapter: 08
+  evidence: SBOM per release
+  mappings:
+    nist_csf_2: ID.AM-02, GV.SC
+    iso_27001_2022: '8.8'
+    cis_v8_1: 2.1, 16.4
+    pci_dss_4_0_1: 6.3.2, 6.3.3
+    soc2: CC7.1
+    dora: Art. 8, 28
+    cbn_2024: Open-source tested before use
+- id: CNB-07
+  name: Secrets scanning and Key Vault for all secrets
+  chapter: 09
+  evidence: Scan history, vault access logs
+  mappings:
+    nist_csf_2: PR.DS
+    iso_27001_2022: 5.17, 8.24
+    cis_v8_1: '3.11'
+    pci_dss_4_0_1: 3.6, 8.3.2
+    soc2: CC6.1
+    dora: Art. 9
+    gdpr: Art. 32
+    cbn_2024: Encryption
+    ndpa_gaid: Security of processing
+- id: CNB-08
+  name: IaC scanning and Azure Policy guardrails
+  chapter: '10'
+  evidence: Policy compliance report
+  mappings:
+    nist_csf_2: PR.PS-01
+    iso_27001_2022: 8.9, 5.23
+    cis_v8_1: '4.1'
+    pci_dss_4_0_1: 1.2, 2.2
+    soc2: CC7.1
+    dora: Art. 9
+    cbn_2024: Uniform cloud policy
+- id: CNB-09
+  name: Container image scanning and signing
+  chapter: '11'
+  evidence: Signed image digests
+  mappings:
+    nist_csf_2: PR.PS-02
+    iso_27001_2022: '8.8'
+    cis_v8_1: '7.5'
+    pci_dss_4_0_1: 6.3.1
+    soc2: CC7.1
+    dora: Art. 9
+    cbn_2024: Regular testing
+- id: CNB-10
+  name: DAST and WAF for public apps
+  chapter: '07'
+  evidence: DAST reports, WAF logs
+  mappings:
+    nist_csf_2: DE.CM
+    iso_27001_2022: '8.29'
+    cis_v8_1: 13.10, 16.13
+    pci_dss_4_0_1: 6.4.1, 6.4.2
+    soc2: CC7.1
+    dora: Art. 25
+    cbn_2024: Internet-facing testing
+- id: CNB-11
+  name: Payment page script control
+  chapter: '13.1'
+  evidence: Script inventory, change alerts
+  mappings:
+    nist_csf_2: DE.CM
+    iso_27001_2022: '8.32'
+    cis_v8_1: '16.4'
+    pci_dss_4_0_1: 6.4.3, 11.6.1
+    soc2: CC7.1
+- id: CNB-12
+  name: MFA, PIM and least privilege
+  chapter: 09
+  evidence: Entra sign-in and PIM logs
+  mappings:
+    nist_csf_2: PR.AA
+    iso_27001_2022: 5.15, 8.2, 8.5
+    cis_v8_1: 5, 6
+    pci_dss_4_0_1: 7.2, 8.4.2
+    soc2: CC6.1, CC6.3
+    dora: Art. 9
+    gdpr: Art. 32
+    cbn_2024: MFA on critical systems
+    ndpa_gaid: Security of processing
+- id: CNB-13
+  name: Encryption in transit and at rest with managed keys
+  chapter: '05'
+  evidence: Key Vault and TLS config
+  mappings:
+    nist_csf_2: PR.DS-01, PR.DS-02
+    iso_27001_2022: '8.24'
+    cis_v8_1: 3.10, 3.11
+    pci_dss_4_0_1: 3.5, 4.2
+    soc2: CC6.1, CC6.7
+    dora: Art. 9
+    gdpr: Art. 32
+    cbn_2024: Encryption
+    ndpa_gaid: Security of processing
+- id: CNB-14
+  name: Separate environments, no real data in test
+  chapter: '10'
+  evidence: Subscription layout, masking job logs
+  mappings:
+    nist_csf_2: PR.DS
+    iso_27001_2022: 8.31, 8.33
+    cis_v8_1: '16.8'
+    pci_dss_4_0_1: 6.5.3 to 6.5.6
+    soc2: CC8.1
+    dora: Art. 9
+    gdpr: Art. 5(1)(c)
+    ndpa_gaid: Data minimisation
+- id: CNB-15
+  name: Vulnerability management with SLAs (DefectDojo)
+  chapter: '12'
+  evidence: SLA dashboard, ticket history
+  mappings:
+    nist_csf_2: ID.RA-01
+    iso_27001_2022: '8.8'
+    cis_v8_1: 7.1 to 7.7
+    pci_dss_4_0_1: 6.3.1, 11.3
+    soc2: CC7.1
+    dora: Art. 9, 25
+    cbn_2024: Quarterly scans and reporting
+- id: CNB-16
+  name: Penetration testing and retest
+  chapter: '13'
+  evidence: Report and retest letter
+  mappings:
+    nist_csf_2: ID.RA
+    iso_27001_2022: '8.29'
+    cis_v8_1: '18'
+    pci_dss_4_0_1: 11.4.1 to 11.4.5
+    soc2: CC4.1
+    dora: Art. 24 to 27
+    gdpr: Art. 32(1)(d)
+    cbn_2024: Annual third-party test
+- id: CNB-17
+  name: Central logging and 24/7 SOC monitoring
+  chapter: '14'
+  evidence: Sentinel rules and incidents
+  mappings:
+    nist_csf_2: DE.CM, DE.AE
+    iso_27001_2022: 8.15, 8.16
+    cis_v8_1: 8, 13
+    pci_dss_4_0_1: 10.2, 10.4.1.1
+    soc2: CC7.2
+    dora: Art. 10
+    cbn_2024: 24/7 SOC, SIEM
+- id: CNB-18
+  name: Incident response with regulator clocks
+  chapter: '14'
+  evidence: Incident timeline, notices
+  mappings:
+    nist_csf_2: RS.MA, RS.CO
+    iso_27001_2022: 5.24 to 5.28
+    cis_v8_1: '17'
+    pci_dss_4_0_1: '12.10'
+    soc2: CC7.3 to CC7.5
+    dora: Art. 17 to 19
+    gdpr: Art. 33, 34
+    cbn_2024: 24-hour CBN report
+    ndpa_gaid: 72-hour NDPC notice
+- id: CNB-19
+  name: Third-party and SaaS security review
+  chapter: 08
+  evidence: Vendor assessment, register of information
+  mappings:
+    nist_csf_2: GV.SC
+    iso_27001_2022: 5.19 to 5.22
+    cis_v8_1: '15'
+    pci_dss_4_0_1: '12.8'
+    soc2: CC9.2
+    dora: Art. 28 to 30
+    gdpr: Art. 28
+    cbn_2024: Third-party risk framework
+    ndpa_gaid: Processor agreements, transfers
+- id: CNB-20
+  name: AI risk management and AI transparency
+  chapter: '15'
+  evidence: AI risk file, model card (chapter 15)
+  mappings:
+    nist_csf_2: GV.RM
+    iso_27001_2022: '5.8'
+    gdpr: Art. 22, 35
+    cbn_2024: CBN approval for emerging tech
+    ndpa_gaid: DPIA

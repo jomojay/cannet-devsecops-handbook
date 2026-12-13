@@ -7,7 +7,7 @@
       "parameters": {
         "allowedLocations": {
           "type": "Array",
-          "defaultValue": ["southafricanorth", "southafricawest", "global"]
+          "defaultValue": ["westeurope", "northeurope", "global"]
         }
       },
       "policyRule": {

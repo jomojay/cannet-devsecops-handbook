@@ -1,0 +1,11 @@
+# Regional profile: United Kingdom (CanNet Bank London branch).
+profile: uk
+entity: CanNet Bank, London branch
+azure: {allowed_locations: [uksouth, ukwest, westeurope, northeurope, global]}
+frameworks: [nist_csf_2, iso_27001_2022, cis_v8_1, pci_dss_4_0_1, soc2, uk_gdpr]
+regulators:
+  - {name: PRA and FCA, role: operational resilience (important business services, impact tolerances)}
+  - {name: ICO, role: UK GDPR supervisory authority}
+incident_clocks:
+  - {law: UK GDPR Art. 33, event: personal data breach, report: ICO, deadline: 72h from awareness}
+  - {law: PRA/FCA rules, event: material operational incident, report: regulator, deadline: promptly; follow current PRA/FCA incident reporting policy}

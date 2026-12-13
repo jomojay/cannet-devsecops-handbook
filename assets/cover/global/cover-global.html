@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: 210mm 297mm; margin: 0; }
+  :root {
+    --royal: #034694;      /* royal blue field */
+    --royal-deep: #02367A;
+    --ink: #0B0B0D;        /* black band */
+    --gold: #E8B84A;       /* 4.9:1 on royal, 10.7:1 on black */
+    --white: #FFFFFF;      /* 9.1:1 on royal */
+    --mist: #C9D6EE;       /* 6.2:1 on royal, for secondary text */
+    --grey: #A8AEB8;       /* 8.8:1 on black */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 794px; height: 1123px; }
+  body {
+    background: radial-gradient(120% 90% at 78% 22%, #0A55AD 0%, var(--royal) 45%, var(--royal-deep) 100%);
+    color: var(--white);
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11", "kern";
+    position: relative; overflow: hidden;
+  }
+  .field { position: absolute; left: 0; top: 0; width: 794px; height: 1123px; }
+  .page { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .top { padding: 56px 60px 0; display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .mark { width: 20px; height: 20px; border: 1.4px solid var(--gold); border-radius: 4px; position: relative; }
+  .mark::after { content: ""; position: absolute; width: 8px; height: 8px; background: var(--gold); border-radius: 1.5px; left: 4.6px; top: 4.6px; }
+  .wordmark { font-family: "Inter Display", "Inter", sans-serif; font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+  .edition-tag {
+    font-size: 8.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--ink); background: var(--gold); padding: 6px 10px 5px; border-radius: 2px;
+  }
+
+  .title-block { margin-top: auto; padding: 0 60px 56px; }
+  .overline { font-size: 9.5px; font-weight: 600; letter-spacing: 0.24em; color: var(--gold); text-transform: uppercase; display: flex; align-items: center; gap: 14px; }
+  .overline .rule { width: 36px; height: 1.5px; background: var(--gold); }
+  h1 {
+    font-family: "Instrument Serif", serif; font-weight: 400;
+    font-size: 84px; line-height: 0.96; letter-spacing: -0.012em;
+    margin-top: 26px; color: var(--white);
+  }
+  h1 em { font-style: italic; color: var(--gold); }
+  .lede { margin-top: 28px; max-width: 450px; font-size: 14.5px; line-height: 1.6; font-weight: 400; color: var(--mist); }
+
+  .band { background: var(--ink); padding: 30px 60px 34px; border-top: 3px solid var(--gold); }
+  .meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .meta .k { font-size: 8px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+  .meta .v { margin-top: 7px; font-size: 12.5px; font-weight: 500; color: var(--white); letter-spacing: -0.005em; }
+  .fine { margin-top: 22px; max-width: 640px; font-size: 9px; line-height: 1.6; color: var(--grey); }
+</style>
+</head>
+<body>
+  <svg class="field" viewBox="0 0 794 1123" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0.0" stop-color="#fff" stop-opacity="1"/>
+        <stop offset="0.52" stop-color="#fff" stop-opacity="1"/>
+        <stop offset="0.74" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="m"><rect width="794" height="1123" fill="url(#fade)"/></mask>
+    </defs>
+    <g mask="url(#m)">
+      <g id="rings" fill="none"></g>
+      <rect id="core" fill="#E8B84A"></rect>
+    </g>
+  </svg>
+
+  <div class="page">
+    <div class="top">
+      <div class="brand"><div class="mark"></div><div class="wordmark">CanNet Bank</div></div>
+      <div class="edition-tag">Global Edition</div>
+    </div>
+
+    <section class="title-block">
+      <div class="overline"><span class="rule"></span>Engineering Handbook, Volume One</div>
+      <h1>DevSecOps,<br>SSDLC &amp; AppSec<br><em>Handbook</em></h1>
+      <p class="lede">How a regulated international bank builds, ships, tests and runs secure software, from the first requirement to the last retest.</p>
+    </section>
+
+    <footer class="band">
+      <div class="meta">
+        <div><div class="k">Edition</div><div class="v">Global 1.0, December 2026</div></div>
+        <div><div class="k">Audience</div><div class="v">Engineers worldwide</div></div>
+        <div><div class="k">Cloud</div><div class="v">Azure first, AWS equivalents</div></div>
+      </div>
+      <p class="fine">Aligned with NIST&nbsp;CSF&nbsp;2.0, ISO/IEC&nbsp;27001:2022, CIS&nbsp;Controls&nbsp;v8.1, PCI&nbsp;DSS&nbsp;v4.0.1, SOC&nbsp;2, DORA, GDPR, the EU&nbsp;AI&nbsp;Act and NIST&nbsp;AI&nbsp;RMF, with regional profiles for the UK, the US and Nigeria. CanNet Bank is a fictional organisation; all names and scenarios are invented for training.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Defence in depth: concentric vault layers in gold (inner) fading to white hairlines (outer).
+    const g = document.getElementById('rings');
+    const cx = 560, cy = 330, n = 40;
+    for (let i = 0; i < n; i++) {
+      const s = 34 + i * 23 + Math.pow(i, 1.55) * 1.4;
+      const r = Math.min(s * 0.16, 64);
+      const inner = i < 12;
+      const op = inner ? 0.85 - i * 0.045 : 0.30 * Math.pow(1 - (i - 12) / (n - 12), 1.3) + 0.06;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', cx - s / 2); rect.setAttribute('y', cy - s / 2);
+      rect.setAttribute('width', s); rect.setAttribute('height', s); rect.setAttribute('rx', r);
+      rect.setAttribute('stroke', inner ? '#E8B84A' : '#FFFFFF');
+      rect.setAttribute('stroke-opacity', op.toFixed(3));
+      rect.setAttribute('stroke-width', i % 6 === 0 ? 1.1 : 0.6);
+      g.appendChild(rect);
+    }
+    const core = document.getElementById('core');
+    core.setAttribute('x', cx - 7); core.setAttribute('y', cy - 7);
+    core.setAttribute('width', 14); core.setAttribute('height', 14); core.setAttribute('rx', 2.5);
+  </script>
+</body>
+</html>

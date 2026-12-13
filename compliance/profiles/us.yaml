@@ -1,0 +1,14 @@
+# Regional profile: United States (CanNet Payments Inc., New York; AWS us-east-1).
+profile: us
+entity: CanNet Payments Inc.
+aws: {allowed_regions: [us-east-1, us-west-2]}
+frameworks: [nist_csf_2, iso_27001_2022, cis_v8_1, pci_dss_4_0_1, soc2, nydfs_500, glba]
+regulators:
+  - {name: NYDFS, role: 23 NYCRR Part 500 (amended 2023, fully in force 2025-11-01)}
+  - {name: FTC / federal banking agencies, role: GLBA Safeguards}
+incident_clocks:
+  - {law: 23 NYCRR 500.17(a), event: cybersecurity incident, report: NYDFS, deadline: 72h from determination}
+  - {law: 23 NYCRR 500.17(c), event: extortion payment, report: NYDFS, deadline: "24h from payment; written justification within 30 days"}
+  - {law: SEC Form 8-K Item 1.05, event: material cybersecurity incident (public companies), report: SEC, deadline: 4 business days from materiality determination}
+  - {law: State breach notification laws, event: personal information breach, report: residents and AGs, deadline: varies by state}
+notes: The FFIEC Cybersecurity Assessment Tool was retired on 2025-08-31; use NIST CSF 2.0 and CISA CPGs.

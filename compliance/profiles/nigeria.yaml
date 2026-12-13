@@ -1,0 +1,15 @@
+# Regional profile: Nigeria (Lagos engineering hub). Full detail: Nigeria Edition of the handbook
+# and the edition/nigeria-v1.0 branch of this repository.
+profile: nigeria
+entity: CanNet Lagos engineering hub (and the Nigeria Edition's Nigerian commercial bank)
+azure:
+  allowed_locations: [southafricanorth, southafricawest, global]
+frameworks: [nist_csf_2, iso_27001_2022, cis_v8_1, pci_dss_4_0_1, cbn_2024, ndpa_gaid]
+regulators:
+  - {name: Central Bank of Nigeria (CBN), role: Risk-Based Cybersecurity Framework 2024}
+  - {name: Nigeria Data Protection Commission (NDPC), role: NDPA 2023 and GAID 2025}
+incident_clocks:
+  - {law: CBN RBCF 2024, event: cyber incident, report: CBN, deadline: 24h from detection}
+  - {law: NDPA 2023 s.40, event: personal data breach, report: NDPC, deadline: 72h from awareness}
+local_identifiers: [BVN, NIN]
+currency: NGN
